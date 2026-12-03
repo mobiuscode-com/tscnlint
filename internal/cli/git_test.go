@@ -37,12 +37,17 @@ func copyDir(t *testing.T, src, dst string) {
 
 func edit(t *testing.T, path, old, new string) {
 	t.Helper()
-	b, _ := os.ReadFile(path)
-	b = []byte(strings.ReplaceAll(string(b), "\r\n", "\n")) // checkouts with autocrlf
-	if !strings.Contains(string(b), old) {
+	raw, _ := os.ReadFile(path)
+	crlf := strings.Contains(string(raw), "\r\n") // checkouts with autocrlf
+	text := strings.ReplaceAll(string(raw), "\r\n", "\n")
+	if !strings.Contains(text, old) {
 		t.Fatalf("%q not in %s", old, path)
 	}
-	os.WriteFile(path, []byte(strings.Replace(string(b), old, new, 1)), 0o644)
+	text = strings.Replace(text, old, new, 1)
+	if crlf {
+		text = strings.ReplaceAll(text, "\n", "\r\n")
+	}
+	os.WriteFile(path, []byte(text), 0o644)
 }
 
 func lint(t *testing.T, dir string, args ...string) (int, string) {
