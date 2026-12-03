@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://innerscene001" path="res://inner.tscn" id="1_in"]
+
+[node name="Child" instance=ExtResource("1_in")]
+
+[node name="Hand" parent="Body" index="0"]
+
+[node name="Extra" type="Node2D" parent="Body/Hand"]
+
+[node name="Lost" type="Node2D" parent="Nowhere"] ; want: TL202

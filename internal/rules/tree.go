@@ -173,11 +173,44 @@ func lev(a, b string) int {
 	return prev[len(rb)]
 }
 
-func hintClosest(target string, avail map[string]*model.Node) string {
-	var cands []string
-	for p := range avail {
-		cands = append(cands, p)
+// candidatePaths lists node paths of f, including those inside instanced and
+// inherited scenes (loaded through ctx.Proj), as seen from f's root.
+func candidatePaths(ctx *Context, f *model.File, avail map[string]*model.Node, prefix string, depth int, seen map[string]bool) []string {
+	var out []string
+	join := func(p string) string {
+		if prefix == "" {
+			return p
+		}
+		return prefix + "/" + p
 	}
+	for p, n := range avail {
+		if p != "." {
+			out = append(out, join(p))
+		}
+		if depth <= 0 || !n.HasInstance {
+			continue
+		}
+		sub := instanceScene(ctx, f, n)
+		if sub == nil || seen[sub.Path] {
+			continue
+		}
+		seen2 := map[string]bool{sub.Path: true}
+		for k := range seen {
+			seen2[k] = true
+		}
+		subPrefix := join(p)
+		if p == "." {
+			subPrefix = prefix // inherited scene: paths are relative to the same root
+		}
+		out = append(out, candidatePaths(ctx, sub, nodeMap(sub), subPrefix, depth-1, seen2)...)
+	}
+	return out
+}
+
+// hintClosest suggests the most similar existing path, looking into
+// instanced and inherited scenes as well.
+func hintClosest(ctx *Context, f *model.File, target string, avail map[string]*model.Node) string {
+	cands := candidatePaths(ctx, f, avail, "", 3, map[string]bool{f.Path: true})
 	if c := closestPath(target, cands); c != "" {
 		return "closest match: " + q(c)
 	}

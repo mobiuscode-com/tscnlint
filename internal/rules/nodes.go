@@ -67,10 +67,10 @@ func (r parentMissing) Check(ctx *Context, f *model.File, emit func(Finding)) {
 					msg = fmt.Sprintf("node %s has parent %s, which is declared later on line %d", q(n.Name), q(n.Parent), later.Pos.Line)
 					emit(r.at(f, n.Pos, msg, "Godot needs parents declared before their children"))
 				} else {
-					emit(r.at(f, n.Pos, msg, hintClosest(n.Parent, avail)))
+					emit(r.at(f, n.Pos, msg, hintClosest(ctx, f, n.Parent, avail)))
 				}
 			case resUnknown:
-				emit(r.atSev(f, Info, n.Pos, fmt.Sprintf("parent %s of node %s runs into an instanced or inherited scene that could not be loaded; not verified", q(n.Parent), q(n.Name))))
+				emit(r.atSev(f, Info, n.Pos, fmt.Sprintf("parent %s of node %s runs into a scene that cannot be loaded (missing file or imported model); not verified", q(n.Parent), q(n.Name))))
 			}
 		}
 		if _, dup := avail[n.Path]; !dup {
@@ -234,9 +234,9 @@ func (r editableMissing) Check(ctx *Context, f *model.File, emit func(Finding)) 
 	for _, e := range f.Edits {
 		switch resolvePath(ctx, f, all, e.Path, nil) {
 		case resMissing:
-			emit(r.at(f, e.Pos, fmt.Sprintf("[editable] path %s names no node", q(e.Path)), hintClosest(e.Path, all)))
+			emit(r.at(f, e.Pos, fmt.Sprintf("[editable] path %s names no node", q(e.Path)), hintClosest(ctx, f, e.Path, all)))
 		case resUnknown:
-			emit(r.atSev(f, Info, e.Pos, fmt.Sprintf("[editable] path %s runs into a scene that could not be loaded; not verified", q(e.Path))))
+			emit(r.atSev(f, Info, e.Pos, fmt.Sprintf("[editable] path %s runs into a scene that cannot be loaded (missing file or imported model); not verified", q(e.Path))))
 		}
 	}
 }
@@ -305,7 +305,7 @@ func (r nodepathMissing) Check(ctx *Context, f *model.File, emit func(Finding)) 
 			continue
 		}
 		if resolvePath(ctx, f, all, target, nil) == resMissing {
-			emit(r.at(f, ref.Pos, fmt.Sprintf("NodePath(%s) in %s of node %s resolves to %s, which does not exist", q(ref.ID), ref.Key, q(n.Name), q(target)), hintClosest(target, all)))
+			emit(r.at(f, ref.Pos, fmt.Sprintf("NodePath(%s) in %s of node %s resolves to %s, which does not exist", q(ref.ID), ref.Key, q(n.Name), q(target)), hintClosest(ctx, f, target, all)))
 		}
 	}
 }
@@ -321,9 +321,9 @@ func (r connNodeMissing) Check(ctx *Context, f *model.File, emit func(Finding)) 
 		for _, side := range [...]struct{ attr, path string }{{"from", c.From}, {"to", c.To}} {
 			switch resolvePath(ctx, f, all, side.path, nil) {
 			case resMissing:
-				emit(r.at(f, c.Pos, fmt.Sprintf("connection %s: %s=%s names no node", q(c.Signal), side.attr, q(side.path)), hintClosest(side.path, all)))
+				emit(r.at(f, c.Pos, fmt.Sprintf("connection %s: %s=%s names no node", q(c.Signal), side.attr, q(side.path)), hintClosest(ctx, f, side.path, all)))
 			case resUnknown:
-				emit(r.atSev(f, Info, c.Pos, fmt.Sprintf("connection %s: %s=%s runs into a scene that could not be loaded; not verified", q(c.Signal), side.attr, q(side.path))))
+				emit(r.atSev(f, Info, c.Pos, fmt.Sprintf("connection %s: %s=%s runs into a scene that cannot be loaded (missing file or imported model); not verified", q(c.Signal), side.attr, q(side.path))))
 			}
 		}
 	}
