@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"bytes"
 	"flag"
 	"fmt"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mobiuscode/tscnlint/internal/report"
 	"github.com/mobiuscode/tscnlint/internal/rules"
 )
 
@@ -79,6 +81,15 @@ func TestRuleFixtures(t *testing.T) {
 			want := wants(t, dir)
 			if strings.Join(got, "\n") != strings.Join(want, "\n") {
 				t.Errorf("findings differ\n got:\n  %s\nwant:\n  %s", strings.Join(got, "\n  "), strings.Join(want, "\n  "))
+			}
+			// golden text output
+			var buf bytes.Buffer
+			report.Text(&buf, fs, report.Summarize(fs, 0, 0), report.Options{})
+			golden := filepath.Join(dir, "expected.txt")
+			if *update {
+				os.WriteFile(golden, buf.Bytes(), 0o644)
+			} else if b, err := os.ReadFile(golden); err != nil || string(b) != buf.String() {
+				t.Errorf("expected.txt differs (run go test ./internal/cli -update)\n--- got\n%s--- want\n%s", buf.String(), b)
 			}
 			// the fixture must exercise the rule it is named after
 			id := strings.SplitN(filepath.Base(dir), "_", 2)[0]

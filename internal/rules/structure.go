@@ -82,8 +82,16 @@ func (r sectionOrder) Check(_ *Context, f *model.File, emit func(Finding)) {
 			continue
 		}
 		if rk < maxRank {
-			emit(r.at(f, t.Pos, fmt.Sprintf("[%s] appears after [%s]", t.Name, maxName),
-				"expected order: ext_resource, sub_resource, node/resource, editable/connection"))
+			hint := "expected order: ext_resource, sub_resource, node/resource, editable/connection"
+			// Deviation from the design table, found by running Godot 4.4.1
+			// (tools/crosscheck.sh): its loader fails with "Unknown tag" when an
+			// ext_resource or sub_resource follows a later section, so that is an
+			// error. A node after a connection, or editable before connection, loads.
+			if rk <= 2 {
+				emit(r.atSev(f, Error, t.Pos, fmt.Sprintf("[%s] appears after [%s]; Godot refuses to load this file (Unknown tag)", t.Name, maxName), hint))
+			} else {
+				emit(r.at(f, t.Pos, fmt.Sprintf("[%s] appears after [%s]", t.Name, maxName), hint))
+			}
 			continue
 		}
 		maxRank, maxName = rk, t.Name

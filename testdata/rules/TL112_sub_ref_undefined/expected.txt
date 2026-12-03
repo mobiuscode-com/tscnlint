@@ -1,0 +1,5 @@
+scene.tscn
+  4:9     error    TL112 sub-ref-undefined          SubResource("Shape_zz") has no [sub_resource id="Shape_zz"]
+                                                    hint: the declaration block may have been dropped by a merge
+
+1 error, 0 warnings in 1 of 0 files

@@ -1,0 +1,10 @@
+scene.tscn
+  4:1     warning  TL105 ext-uid-mismatch           [ext_resource] "2_wrong": uid "uid://zzzzzzzzzzzz9" does not match "uid://aaaaaaaaaaaa1" of "res://art/a.png"
+  4:1     warning  TL106 ext-target-duplicate       path "res://art/a.png" is already declared by id "1_a" on line 3
+                                                    hint: merge the two entries and point all references at one id
+  5:1     error    TL104 ext-path-missing           [ext_resource] "3_moved": file "res://art/old_b.png" does not exist
+                                                    hint: uid uid://bbbbbbbbbbbb1 now belongs to res://art/new_b.png; update path
+  5:1     warning  TL105 ext-uid-mismatch           [ext_resource] "3_moved": uid "uid://bbbbbbbbbbbb1" now belongs to res://art/new_b.png, not "res://art/old_b.png"
+                                                    hint: the file was probably moved on the other branch; update path to res://art/new_b.png
+
+1 error, 3 warnings in 1 of 0 files

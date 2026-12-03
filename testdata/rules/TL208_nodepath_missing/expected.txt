@@ -1,0 +1,4 @@
+scene.tscn
+  6:19    warning  TL208 nodepath-missing           NodePath("../Gone") in target of node "A" resolves to "Gone", which does not exist
+
+0 errors, 1 warning in 1 of 0 files

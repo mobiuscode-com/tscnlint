@@ -1,0 +1,13 @@
+# For projects using the pre-commit framework or lefthook:
+#   repos:
+#     - repo: https://github.com/mobiuscode/tscnlint
+#       rev: v0.1.0
+#       hooks:
+#         - id: tscnlint
+- id: tscnlint
+  name: tscnlint
+  description: Check Godot .tscn/.tres files for dangling references and other structural damage
+  entry: tscnlint --changed --staged-only
+  language: golang
+  pass_filenames: false
+  files: '\.(tscn|tres)$'

@@ -1,0 +1,5 @@
+scene.tscn
+  3:1     warning  TL103 ext-unused                 [ext_resource] "1_a" (res://a.png) is never referenced
+                                                    hint: the usage may have been lost in a merge; Godot drops unused resources on next save
+
+0 errors, 1 warning in 1 of 0 files

@@ -33,6 +33,7 @@ func Summarize(fs []rules.Finding, filesChecked int, d time.Duration) Summary {
 			s.Warnings++
 		default:
 			s.Infos++
+			continue
 		}
 		files[f.File] = true
 	}
@@ -43,7 +44,8 @@ func Summarize(fs []rules.Finding, filesChecked int, d time.Duration) Summary {
 // Options for the renderers.
 type Options struct {
 	Color   bool
-	Verbose bool // include info findings and timing
+	Verbose bool   // include info findings and timing
+	Version string // tool version, used by sarif
 }
 
 // Text writes the default human-readable report.

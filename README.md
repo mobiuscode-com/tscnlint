@@ -1,93 +1,132 @@
-# Godot Linter
+# tscnlint
 
+`tscnlint` is a standalone Go CLI that checks Godot 4 `.tscn` and `.tres` files for structural damage **before the editor opens them**. It is meant for the moment after a `git rebase` or `git merge`: git merges the text cleanly, but the scene can be internally inconsistent (an `ExtResource("3_abc")` whose declaration was dropped, two `[ext_resource]` entries with the same id, a node whose `parent=` no longer exists). Godot loads such files with silent data loss and writes the reduced state back on the next save.
 
+One static binary, no runtime dependencies, about 100 ms for a project with 1,000 scenes. The full design is in [docs/design.md](docs/design.md).
 
-## Getting started
+## Install
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.mobiuscode.com/tools/godot-lint.git
-git branch -M main
-git push -uf origin main
+```sh
+go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest   # or download a release binary
+make build                                                       # from a checkout: bin/tscnlint
 ```
 
-## Integrate with your tools
+## Use
 
-* [Set up project integrations](https://gitlab.mobiuscode.com/tools/godot-lint/-/settings/integrations)
+```sh
+tscnlint                         # lint every scene/resource of the project (found via project.godot)
+tscnlint scenes/ player.tscn     # only these files / directories
+tscnlint --changed               # only files changed vs HEAD (staged, unstaged, untracked)
+tscnlint --changed=main          # ... vs another ref
+tscnlint --changed --staged-only # lint the staged version of each changed file
+tscnlint --strict                # warnings fail the run too
+tscnlint --format json|github|sarif|text
+tscnlint --enable TL303 --disable ext-unused
+tscnlint --list-rules
+```
 
-## Collaborate with your team
+Exit codes: `0` clean, `1` errors (or warnings with `--strict`), `2` usage/config error or no project root, `3` internal error.
+Info findings ("not verified": a path runs into an imported model that cannot be loaded) are printed with `-v` only. `format=2` (Godot 3) files are skipped.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Config: `.tscnlint.yaml`
 
-## Test and Deploy
+```yaml
+exclude:                 # globs relative to the project root (** supported)
+  - "addons/**"
+rules:
+  TL103: off             # off | info | warning | error
+  ext-target-duplicate: error
+  TL303: warning         # naming an opt-in rule enables it
+strict: false
+```
 
-Use the built-in continuous integration in GitLab.
+Suppress a finding for one tag with a comment directly above it: `; tscnlint:disable TL103,TL114` (Godot strips comments on save, so permanent suppressions belong in the config).
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Git integration
 
-***
+Strongest guard: lint after every replayed commit and stop at the first broken one.
 
-# Editing this README
+```sh
+git config alias.rb '!f() { git rebase --exec "tscnlint --changed=HEAD~1" "$@"; }; f'
+git rb main      # stops on the first commit whose scenes fail; fix, then git rebase --continue
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+`tscnlint hooks install [--force]` writes `pre-commit` (blocks broken staged scenes), `post-rewrite` (after a rebase) and `post-merge` hooks into the hooks directory git uses (honors `core.hooksPath`) and never overwrites a foreign hook without `--force`. Projects using the pre-commit framework or lefthook can reference `.pre-commit-hooks.yaml` instead.
 
-## Suggestions for a good README
+## CI
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```yaml
+# GitHub Actions: findings appear as PR annotations (--format github is automatic)
+- uses: actions/setup-go@v5
+  with: { go-version: "1.22" }
+- run: go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest
+- run: tscnlint
+```
 
-## Name
-Choose a self-explaining name for your project.
+```yaml
+# GitLab CI
+tscnlint:
+  stage: test
+  image: golang:1.22-alpine
+  script:
+    - go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest
+    - tscnlint --format text || { tscnlint --format sarif > gl-tscnlint.sarif; exit 1; }
+  artifacts:
+    when: always
+    paths: [gl-tscnlint.sarif]
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Rules
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```text
+TL001  parse-error                error    file tokenizes: balanced brackets, closed strings, every line is a tag, property or comment
+TL002  merge-markers              error    no unresolved git conflict markers
+TL003  header                     error    first tag is gd_scene/gd_resource with a supported format
+TL004  section-order              warning  tags follow ext_resource, sub_resource, node/resource, editable/connection
+TL101  ext-id-duplicate           error    each [ext_resource] id appears once
+TL102  ext-ref-undefined          error    every ExtResource("id") has a matching [ext_resource]
+TL103  ext-unused                 warning  every [ext_resource] is referenced at least once
+TL104  ext-path-missing           error    ext_resource path resolves to an existing file
+TL105  ext-uid-mismatch           warning  ext_resource uid equals the uid of the file at path
+TL106  ext-target-duplicate       warning  no two [ext_resource] share the same path or uid
+TL111  sub-id-duplicate           error    each [sub_resource] id appears once
+TL112  sub-ref-undefined          error    every SubResource("id") has a matching [sub_resource]
+TL113  sub-ref-order              error    a SubResource inside a [sub_resource] refers to one declared earlier
+TL114  sub-unused                 warning  every [sub_resource] is referenced
+TL121  project-uid-duplicate      error    no two files in the project claim the same uid
+TL201  root-count                 error    exactly one [node] without parent
+TL202  parent-missing             error    parent path names a node declared earlier in the file
+TL203  node-duplicate             error    no two nodes share a name under the same parent
+TL204  unique-id-duplicate        error    each unique_id appears once
+TL205  id-path-mismatch           warning  *_id_path / *_uid_path arrays match the unique ids of the named nodes
+TL206  instance-invalid           error    instance= is an ExtResource of type PackedScene
+TL207  editable-missing           warning  [editable path=...] names an existing node
+TL208  nodepath-missing           warning  NodePath values of node_paths properties resolve to a node
+TL301  connection-node-missing    error    connection from/to name existing nodes
+TL302  connection-duplicate       warning  no two connections share signal, from, to and method
+TL303  connection-method-missing  warning  connection target script defines the handler method (opt-in)
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Differences from the design doc
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Where the design and Godot's loader disagree, Godot wins (checked with Godot 4.4.1 via `tools/crosscheck.sh`):
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- **TL004** is an *error* when an `[ext_resource]`/`[sub_resource]` follows a later section (or an ext_resource follows a sub_resource): the loader stops with `Unknown tag`. A `[node]` after a `[connection]` is only a warning, Godot loads it.
+- **TL003** accepts `format=3` and `format=4` (current Godot 4.6 files use 4); `format=2` is skipped.
+- **TL202** reports an info (not an error) when a parent path runs into a scene that cannot be loaded, e.g. an imported `.glb`.
+- **TL204** ignores override nodes (no `type`, no `instance`): they repeat the unique id of the inner node once per instance.
+- **TL205** is deliberately conservative: it only flags an id path whose nodes are all declared in the file and which matches neither the full ancestor chain nor the last element, because the exact layout is only partly documented.
+- `go.mod` says Go 1.22 (the toolchain available when this was built); nothing needs 1.23.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Development
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```sh
+make test      # go vet + go test (includes a 1,000-scene run that must finish within 1 s)
+make bench     # BenchmarkLintProject
+make fuzz      # parser fuzzing
+make corpus    # lint godotengine/godot-demo-projects at a pinned commit; expects zero errors
+GODOT=/path/to/godot tools/crosscheck.sh   # optional: every fixture Godot complains about must fail tscnlint
+go test ./... -update                      # rewrite golden files after an intended output change
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Each rule has a fixture under `testdata/rules/<id>_<name>/` whose findings are marked inline with `; want: TLxxx` (or `; want+1:` on the line above), plus a golden `expected.txt`.

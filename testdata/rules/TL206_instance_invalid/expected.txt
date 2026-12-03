@@ -1,0 +1,5 @@
+scene.tscn
+  7:39    error    TL206 instance-invalid           node "Inst" instances ExtResource("1_a"), declared on line 3 with type "Texture2D" instead of PackedScene
+                                                    hint: the id may point at the wrong resource after renumbering
+
+1 error, 0 warnings in 1 of 0 files

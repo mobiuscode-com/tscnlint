@@ -1,0 +1,5 @@
+scene.tscn
+  1:1     error    TL003 header                     first tag is [gd_resource], expected [gd_scene]
+                                                    hint: the header line may have been lost in a merge
+
+1 error, 0 warnings in 1 of 0 files

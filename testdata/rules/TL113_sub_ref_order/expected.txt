@@ -1,0 +1,5 @@
+scene.tscn
+  4:9     error    TL113 sub-ref-order              SubResource("B") is declared on line 6, after its use on line 4
+                                                    hint: Godot refuses to load sub-resources stored out of order; move the declaration above
+
+1 error, 0 warnings in 1 of 0 files

@@ -1,0 +1,17 @@
+cycle_a.tscn
+  9:1     error    TL202 parent-missing             node "Deep" has parent "B/A/B/Nothing", which is not declared before line 9
+
+inherited.tscn
+  11:1    error    TL202 parent-missing             node "Lost" has parent "Nowhere", which is not declared before line 11
+
+outer.tscn
+  12:1    error    TL202 parent-missing             node "Ring" has parent "Arm/Body/Hnad", which is not declared before line 12
+                                                    hint: closest match: "Arm/Body/Hand"
+  16:14   warning  TL208 nodepath-missing           NodePath("../Arm/Body/Gone") in b of node "Other" resolves to "Arm/Body/Gone", which does not exist
+                                                    hint: closest match: "Arm/Body/Hand"
+  19:1    warning  TL207 editable-missing           [editable] path "Arm/Body/Nope" names no node
+                                                    hint: closest match: "Arm/Body"
+  22:1    error    TL301 connection-node-missing    connection "ready": from="Arm/Gone" names no node
+                                                    hint: closest match: "Arm/Body"
+
+4 errors, 2 warnings in 3 of 0 files

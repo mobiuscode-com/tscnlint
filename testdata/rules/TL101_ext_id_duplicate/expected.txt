@@ -1,0 +1,5 @@
+scene.tscn
+  4:1     error    TL101 ext-id-duplicate           [ext_resource] id "1_a" is also declared on line 3
+                                                    hint: renumber one of them and update its ExtResource() references
+
+1 error, 0 warnings in 1 of 0 files

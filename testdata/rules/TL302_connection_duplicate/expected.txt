@@ -1,0 +1,4 @@
+scene.tscn
+  8:1     warning  TL302 connection-duplicate       connection "pressed" from "A" to "."::_on_x is already declared on line 7
+
+0 errors, 1 warning in 1 of 0 files

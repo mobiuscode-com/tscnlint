@@ -1,0 +1,5 @@
+scene.tscn
+  4:1     warning  TL106 ext-target-duplicate       path "res://a.png" is already declared by id "1_a" on line 3
+                                                    hint: merge the two entries and point all references at one id
+
+0 errors, 1 warning in 1 of 0 files

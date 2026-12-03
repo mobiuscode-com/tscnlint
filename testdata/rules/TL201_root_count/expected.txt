@@ -1,0 +1,4 @@
+scene.tscn
+  5:1     error    TL201 root-count                 second root node "Other"; the root is already "Root" on line 3
+
+1 error, 0 warnings in 1 of 0 files

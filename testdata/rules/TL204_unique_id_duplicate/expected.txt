@@ -1,0 +1,4 @@
+scene.tscn
+  7:1     error    TL204 unique-id-duplicate        unique_id 22 of node "B" is also used by "A" on line 5
+
+1 error, 0 warnings in 1 of 0 files

@@ -1,0 +1,5 @@
+scene.tscn
+  3:1     warning  TL114 sub-unused                 [sub_resource] "A" (Resource) is never referenced
+                                                    hint: the usage may have been lost in a merge
+
+0 errors, 1 warning in 1 of 0 files

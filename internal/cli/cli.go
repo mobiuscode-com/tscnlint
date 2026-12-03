@@ -215,7 +215,7 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 	ctx := &rules.Context{Proj: ix, WholeProject: len(o.paths) == 0 && !o.changed.set, DuplicateUIDs: ix.DuplicateUIDs()}
 	findings := rules.Run(ctx, files, set)
 	sum := report.Summarize(findings, len(files), time.Since(start))
-	ro := report.Options{Color: useColor(stdout), Verbose: o.verbose}
+	ro := report.Options{Color: useColor(stdout), Verbose: o.verbose, Version: Version}
 	if err := report.Write(stdout, format, findings, sum, ro); err != nil {
 		return 0, err
 	}

@@ -1,0 +1,9 @@
+one.tscn
+  1:1     error    TL121 project-uid-duplicate      uid uid://dupdupdup0001 is also claimed by res://two.tscn
+                                                    hint: a copied file kept its uid; delete the uid line (or .uid file) in the copy so Godot assigns a new one
+
+two.tscn
+  1:1     error    TL121 project-uid-duplicate      uid uid://dupdupdup0001 is also claimed by res://one.tscn
+                                                    hint: a copied file kept its uid; delete the uid line (or .uid file) in the copy so Godot assigns a new one
+
+2 errors, 0 warnings in 2 of 0 files

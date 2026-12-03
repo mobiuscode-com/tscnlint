@@ -1,0 +1,5 @@
+scene.tscn
+  7:1     error    TL202 parent-missing             node "Lamp" has parent "Shelf", which is not declared before line 7
+                                                    hint: closest match: "Shelves"
+
+1 error, 0 warnings in 1 of 0 files

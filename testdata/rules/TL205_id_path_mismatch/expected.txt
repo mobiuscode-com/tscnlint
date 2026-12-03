@@ -1,0 +1,5 @@
+scene.tscn
+  7:56    warning  TL205 id-path-mismatch           parent_id_path [11 99] does not match unique_id 22 of "A"
+                                                    hint: a node on the path was probably renamed or replaced on one branch
+
+0 errors, 1 warning in 1 of 0 files

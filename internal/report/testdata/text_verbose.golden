@@ -1,0 +1,11 @@
+scenes/level_01.tscn
+  14:1    error    TL101 ext-id-duplicate           [ext_resource] id "3_k2x8a" is also declared on line 9
+  131:1   error    TL202 parent-missing             node "Lamp" has parent "Props/Shelf", which is not declared before line 131
+                                                    hint: closest match: "Props/Shelves"
+
+scenes/menu.tscn
+  4:1     warning  TL103 ext-unused                 line one
+line two: 100%
+  9:1     info     TL202 parent-missing             not verified
+
+2 errors, 1 warning in 2 of 214 files (38 ms), 1 info

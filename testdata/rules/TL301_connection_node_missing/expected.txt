@@ -1,0 +1,4 @@
+scene.tscn
+  7:1     error    TL301 connection-node-missing    connection "pressed": to="Missing" names no node
+
+1 error, 0 warnings in 1 of 0 files

@@ -1,0 +1,5 @@
+scene.tscn
+  5:1     error    TL111 sub-id-duplicate           [sub_resource] id "Shape_a" is also declared on line 3
+                                                    hint: rename one of them and update its SubResource() references
+
+1 error, 0 warnings in 1 of 0 files

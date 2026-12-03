@@ -1,0 +1,5 @@
+scene.tscn
+  3:1     error    TL104 ext-path-missing           [ext_resource] "1_a": file "res://gone.png" does not exist
+  6:1     error    TL104 ext-path-missing           [ext_resource] "4_d": file "sub/missing_rel.png" does not exist
+
+2 errors, 0 warnings in 1 of 0 files

@@ -1,0 +1,5 @@
+scene.tscn
+  11:1    warning  TL303 connection-method-missing  connection "pressed": res://h.gd has no func _on_renamed(
+                                                    hint: the handler may have been renamed in the script (inherited methods are not checked)
+
+0 errors, 1 warning in 1 of 0 files

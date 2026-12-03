@@ -1,0 +1,5 @@
+scene.tscn
+  5:1     error    TL004 section-order              [ext_resource] appears after [node]; Godot refuses to load this file (Unknown tag)
+                                                    hint: expected order: ext_resource, sub_resource, node/resource, editable/connection
+
+1 error, 0 warnings in 1 of 0 files

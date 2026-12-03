@@ -1,0 +1,7 @@
+scene.tscn
+  6:1     error    TL001 parse-error                expected ',' or closing bracket, found '['
+                                                    hint: a hand-resolved merge conflict often cuts a value in half; compare with the other branch
+  8:43    error    TL001 parse-error                unexpected comment in tag
+                                                    hint: a hand-resolved merge conflict often cuts a value in half; compare with the other branch
+
+2 errors, 0 warnings in 1 of 0 files

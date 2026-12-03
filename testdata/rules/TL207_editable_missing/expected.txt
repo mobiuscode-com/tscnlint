@@ -1,0 +1,5 @@
+scene.tscn
+  7:1     warning  TL207 editable-missing           [editable] path "B" names no node
+                                                    hint: closest match: "A"
+
+0 errors, 1 warning in 1 of 0 files

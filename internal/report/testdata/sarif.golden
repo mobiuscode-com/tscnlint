@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "ruleId": "TL101",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "[ext_resource] id \"3_k2x8a\" is also declared on line 9"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scenes/level_01.tscn",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "TL202",
+          "ruleIndex": 16,
+          "level": "error",
+          "message": {
+            "text": "node \"Lamp\" has parent \"Props/Shelf\", which is not declared before line 131 Hint: closest match: \"Props/Shelves\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scenes/level_01.tscn",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 131,
+                  "startColumn": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "TL103",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "line one\nline two: 100%"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scenes/menu.tscn",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/mobiuscode/tscnlint",
+          "name": "tscnlint",
+          "rules": [
+            {
+              "id": "TL001",
+              "name": "parse-error",
+              "shortDescription": {
+                "text": "file tokenizes: balanced brackets, closed strings, every line is a tag, property or comment"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL002",
+              "name": "merge-markers",
+              "shortDescription": {
+                "text": "no unresolved git conflict markers"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL003",
+              "name": "header",
+              "shortDescription": {
+                "text": "first tag is gd_scene/gd_resource with a supported format"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL004",
+              "name": "section-order",
+              "shortDescription": {
+                "text": "tags follow ext_resource, sub_resource, node/resource, editable/connection"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL101",
+              "name": "ext-id-duplicate",
+              "shortDescription": {
+                "text": "each [ext_resource] id appears once"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL102",
+              "name": "ext-ref-undefined",
+              "shortDescription": {
+                "text": "every ExtResource(\"id\") has a matching [ext_resource]"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL103",
+              "name": "ext-unused",
+              "shortDescription": {
+                "text": "every [ext_resource] is referenced at least once"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL104",
+              "name": "ext-path-missing",
+              "shortDescription": {
+                "text": "ext_resource path resolves to an existing file"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL105",
+              "name": "ext-uid-mismatch",
+              "shortDescription": {
+                "text": "ext_resource uid equals the uid of the file at path"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL106",
+              "name": "ext-target-duplicate",
+              "shortDescription": {
+                "text": "no two [ext_resource] share the same path or uid"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL111",
+              "name": "sub-id-duplicate",
+              "shortDescription": {
+                "text": "each [sub_resource] id appears once"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL112",
+              "name": "sub-ref-undefined",
+              "shortDescription": {
+                "text": "every SubResource(\"id\") has a matching [sub_resource]"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL113",
+              "name": "sub-ref-order",
+              "shortDescription": {
+                "text": "a SubResource inside a [sub_resource] refers to one declared earlier"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL114",
+              "name": "sub-unused",
+              "shortDescription": {
+                "text": "every [sub_resource] is referenced"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL121",
+              "name": "project-uid-duplicate",
+              "shortDescription": {
+                "text": "no two files in the project claim the same uid"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL201",
+              "name": "root-count",
+              "shortDescription": {
+                "text": "exactly one [node] without parent"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL202",
+              "name": "parent-missing",
+              "shortDescription": {
+                "text": "parent path names a node declared earlier in the file"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL203",
+              "name": "node-duplicate",
+              "shortDescription": {
+                "text": "no two nodes share a name under the same parent"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL204",
+              "name": "unique-id-duplicate",
+              "shortDescription": {
+                "text": "each unique_id appears once"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL205",
+              "name": "id-path-mismatch",
+              "shortDescription": {
+                "text": "*_id_path / *_uid_path arrays match the unique ids of the named nodes"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL206",
+              "name": "instance-invalid",
+              "shortDescription": {
+                "text": "instance= is an ExtResource of type PackedScene"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL207",
+              "name": "editable-missing",
+              "shortDescription": {
+                "text": "[editable path=...] names an existing node"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL208",
+              "name": "nodepath-missing",
+              "shortDescription": {
+                "text": "NodePath values of node_paths properties resolve to a node"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL301",
+              "name": "connection-node-missing",
+              "shortDescription": {
+                "text": "connection from/to name existing nodes"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "TL302",
+              "name": "connection-duplicate",
+              "shortDescription": {
+                "text": "no two connections share signal, from, to and method"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "TL303",
+              "name": "connection-method-missing",
+              "shortDescription": {
+                "text": "connection target script defines the handler method"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            }
+          ],
+          "version": "test"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,0 +1,5 @@
+scene.tscn
+  7:1     error    TL203 node-duplicate             node "A" is already declared under the same parent on line 5
+                                                    hint: both branches probably added the same node; keep one
+
+1 error, 0 warnings in 1 of 0 files

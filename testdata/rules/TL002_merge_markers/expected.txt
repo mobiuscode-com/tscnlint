@@ -1,0 +1,9 @@
+scene.tscn
+  5:1     error    TL002 merge-markers              unresolved merge conflict marker
+                                                    hint: resolve the conflict and remove the marker lines
+  8:1     error    TL002 merge-markers              unresolved merge conflict marker
+                                                    hint: resolve the conflict and remove the marker lines
+  11:1    error    TL002 merge-markers              unresolved merge conflict marker
+                                                    hint: resolve the conflict and remove the marker lines
+
+3 errors, 0 warnings in 1 of 0 files
