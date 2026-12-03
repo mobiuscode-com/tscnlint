@@ -45,6 +45,7 @@ func edit(t *testing.T, path, old, new string) {
 
 func lint(t *testing.T, dir string, args ...string) (int, string) {
 	t.Helper()
+	t.Setenv("GITHUB_ACTIONS", "") // CI sets it, which would switch the default format to github
 	var out, errb bytes.Buffer
 	code := Main(append([]string{"--root", dir}, args...), &out, &errb)
 	return code, out.String() + errb.String()
