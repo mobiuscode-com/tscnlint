@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/mobiuscode/tscnlint/internal/config"
+	"github.com/mobiuscode/tscnlint/internal/fix"
 	"github.com/mobiuscode/tscnlint/internal/gitfiles"
 	"github.com/mobiuscode/tscnlint/internal/model"
 	"github.com/mobiuscode/tscnlint/internal/project"
@@ -67,6 +68,8 @@ type options struct {
 	listRules  bool
 	version    bool
 	staged     bool
+	fix        bool
+	dryRun     bool
 	changed    changedFlag
 	paths      []string
 }
@@ -109,6 +112,8 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 	fs.BoolVar(&o.listRules, "list-rules", false, "print all rules")
 	fs.BoolVar(&o.version, "version", false, "print version")
 	fs.BoolVar(&o.staged, "staged-only", false, "with --changed: lint the staged (index) version of each file")
+	fs.BoolVar(&o.fix, "fix", false, "apply safe fixes: remove unused resources, repair duplicate ext ids")
+	fs.BoolVar(&o.dryRun, "dry-run", false, "with --fix: only list what would change")
 	fs.Var(&o.changed, "changed", "lint only files changed vs REF (default HEAD), incl. staged and untracked; use --changed=REF")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "usage: tscnlint [flags] [paths...]\n       tscnlint hooks install [--force]")
@@ -130,6 +135,12 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 			fmt.Fprintln(stdout, rules.Describe(d))
 		}
 		return ExitOK, nil
+	}
+	if o.fix && o.staged {
+		return 0, usageError{"--fix cannot be combined with --staged-only (it edits working tree files)"}
+	}
+	if o.dryRun && !o.fix {
+		return 0, usageError{"--dry-run requires --fix"}
 	}
 	if o.staged && !o.changed.set {
 		return 0, usageError{"--staged-only requires --changed"}
@@ -208,6 +219,11 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 	files, err := load(root, targets, o.staged)
 	if err != nil {
 		return 0, err
+	}
+	if o.fix {
+		if err := applyFixes(root, files, o.dryRun, stderr); err != nil {
+			return 0, err
+		}
 	}
 	for _, f := range files {
 		ix.Add(f)
@@ -421,4 +437,64 @@ func LintDir(root string, set *rules.Settings) ([]rules.Finding, []*model.File, 
 		return nil, nil, err
 	}
 	return Lint(root, rels, set)
+}
+
+// applyFixes runs the safe fixers over files, writes changed files (unless
+// dryRun) and replaces their parsed form in files so the lint run that
+// follows reports what is left.
+func applyFixes(root string, files []*model.File, dryRun bool, log io.Writer) error {
+	for i, f := range files {
+		abs := filepath.Join(root, filepath.FromSlash(f.Path))
+		src, err := os.ReadFile(abs)
+		if err != nil {
+			return err
+		}
+		res := fix.Apply(f.Path, src)
+		for _, n := range res.Skipped {
+			fmt.Fprintf(log, "%s: not fixed: %s\n", f.Path, n)
+		}
+		if !res.Changed {
+			continue
+		}
+		for _, a := range res.Applied {
+			if dryRun {
+				fmt.Fprintf(log, "%s: would fix: %s\n", f.Path, a)
+			} else {
+				fmt.Fprintf(log, "%s: fixed: %s\n", f.Path, a)
+			}
+		}
+		if dryRun {
+			continue
+		}
+		if err := writeAtomic(abs, res.Src); err != nil {
+			return err
+		}
+		nf := model.Parse(f.Path, res.Src)
+		nf.AbsPath = abs
+		files[i] = nf
+	}
+	return nil
+}
+
+func writeAtomic(path string, data []byte) error {
+	st, err := os.Stat(path)
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".tscnlint-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp.Name(), st.Mode().Perm()); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
 }

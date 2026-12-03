@@ -183,3 +183,29 @@ func TestOptInRule(t *testing.T) {
 		t.Errorf("--enable TL303 had no effect:\n%s", out)
 	}
 }
+
+func TestFixFlag(t *testing.T) {
+	dir := t.TempDir()
+	copyDir(t, "../../testdata/clean", dir)
+	scene := filepath.Join(dir, "scenes/main.tscn")
+	edit(t, scene, `[sub_resource type="RectangleShape2D" id="RectangleShape2D_x1"]`, `[sub_resource type="Resource" id="Dead"]`+"\n\n"+`[sub_resource type="RectangleShape2D" id="RectangleShape2D_x1"]`)
+	edit(t, scene, `[node name="Inst"`, `[node name="Gone" type="Node2D" parent="Missing"]`+"\n\n"+`[node name="Inst"`)
+	before, _ := os.ReadFile(scene)
+	if code, out := lint(t, dir, "--fix", "--dry-run", "--strict"); code != ExitFindings || !strings.Contains(out, "TL114") {
+		t.Fatalf("dry run: %d\n%s", code, out)
+	}
+	if after, _ := os.ReadFile(scene); string(after) != string(before) {
+		t.Fatal("--dry-run modified the file")
+	}
+	code, out := lint(t, dir, "--fix", "--strict")
+	after, _ := os.ReadFile(scene)
+	if strings.Contains(string(after), `"Dead"`) {
+		t.Errorf("unused sub_resource not removed:\n%s", after)
+	}
+	if !strings.Contains(out, "fixed: removed unused [sub_resource]") || !strings.Contains(out, "TL202") || code != ExitFindings {
+		t.Errorf("fix log / remaining findings (TL202 is report-only): %d\n%s", code, out)
+	}
+	if code, _ := lint(t, dir, "--fix", "--staged-only", "--changed"); code != ExitUsage {
+		t.Errorf("--fix with --staged-only: %d", code)
+	}
+}

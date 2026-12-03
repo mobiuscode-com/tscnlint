@@ -22,6 +22,7 @@ tscnlint --changed --staged-only # lint the staged version of each changed file
 tscnlint --strict                # warnings fail the run too
 tscnlint --format json|github|sarif|text
 tscnlint --enable TL303 --disable ext-unused
+tscnlint --fix [--dry-run]       # safe fixes only, see below
 tscnlint --list-rules
 ```
 
@@ -41,6 +42,15 @@ strict: false
 ```
 
 Suppress a finding for one tag with a comment directly above it: `; tscnlint:disable TL103,TL114` (Godot strips comments on save, so permanent suppressions belong in the config).
+
+### `--fix`
+
+Only mechanical, reversible-by-git fixes; everything else stays report-only:
+
+- remove `[ext_resource]` / `[sub_resource]` blocks nothing references (TL103, TL114), repeated until nothing more becomes unused;
+- duplicate ext ids (TL101): identical declarations are merged; declarations with different targets are renumbered and their references rewritten **only if** each reference can be attributed to exactly one declaration (`instance=` takes a `PackedScene`, `script` takes a `Script`). Otherwise the file is left alone and the problem is reported.
+
+Files with syntax errors or merge markers are never modified; line endings and BOM are kept. `--dry-run` lists what would change. Review the result with `git diff`.
 
 ## Git integration
 
