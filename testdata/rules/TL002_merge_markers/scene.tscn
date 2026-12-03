@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[node name="Root" type="Node2D"]
+; want+1: TL002
+<<<<<<< HEAD
+[node name="A" type="Node2D" parent="."]
+; want+1: TL002
+=======
+[node name="B" type="Node2D" parent="."]
+; want+1: TL002
+>>>>>>> feature "quoted

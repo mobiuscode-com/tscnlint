@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="Root" type="Node2D"]
+position = Vector2(1, 2
+
+[node name="Child" type="Node2D" parent="."] ; want: TL001
+
+[node name="Bad" type="Node2D" parent="." ; want: TL001
+
+[node name="Fine" type="Node2D" parent="."]

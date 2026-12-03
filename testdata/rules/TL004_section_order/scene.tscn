@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="Root" type="Node2D"]
+
+[ext_resource type="Texture2D" path="res://icon.svg" id="1_a"] ; want: TL004
+
+[node name="Spr" type="Sprite2D" parent="."]
+texture = ExtResource("1_a")

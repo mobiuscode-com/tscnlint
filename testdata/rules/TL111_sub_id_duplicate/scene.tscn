@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="Shape_a"]
+
+[sub_resource type="RectangleShape2D" id="Shape_a"] ; want: TL111
+
+[node name="Root" type="Node2D"]
+shape = SubResource("Shape_a")

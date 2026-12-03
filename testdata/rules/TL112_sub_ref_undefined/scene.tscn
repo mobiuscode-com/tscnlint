@@ -1,0 +1,4 @@
+[gd_scene format=3]
+
+[node name="Root" type="Node2D"]
+shape = SubResource("Shape_zz") ; want: TL112

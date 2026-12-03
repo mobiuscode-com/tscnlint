@@ -1,0 +1,4 @@
+[gd_scene format=3 uid="uid://e5buttonscn01"]
+
+[node name="ButtonRoot" type="Button" unique_id=1001]
+text = "Hi"

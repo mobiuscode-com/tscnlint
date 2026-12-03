@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://f6mainscene001"]
+
+[ext_resource type="Script" uid="uid://c8k2mainscr01" path="res://scripts/main.gd" id="1_scr"]
+[ext_resource type="Texture2D" uid="uid://b3iconpng0001" path="res://art/icon.png" id="2_ico"]
+[ext_resource type="PackedScene" uid="uid://e5buttonscn01" path="res://scenes/button.tscn" id="3_btn"]
+[ext_resource type="Shape2D" uid="uid://d4shaperes001" path="res://scenes/shape.tres" id="4_shp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_x1"]
+size = Vector2(8, 8)
+
+[node name="Main" type="Node2D" unique_id=2001 node_paths=PackedStringArray("target")]
+script = ExtResource("1_scr")
+target = NodePath("Sprite")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2002]
+texture = ExtResource("2_ico")
+
+[node name="Body" type="CollisionShape2D" parent="." unique_id=2003]
+shape = SubResource("RectangleShape2D_x1")
+
+[node name="Inst" parent="." unique_id=2004 instance=ExtResource("3_btn")]
+
+[node name="Other" type="CollisionShape2D" parent="." unique_id=2005]
+shape = ExtResource("4_shp")
+
+[connection signal="pressed" from="Inst" to="." method="_on_button_pressed"]

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://a.png" id="1_a"]
+
+[node name="Root" type="Node2D"]
+
+[node name="Inst" parent="." instance=ExtResource("1_a")] ; want: TL206

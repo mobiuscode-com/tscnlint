@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[node name="Root" type="Node2D" unique_id=11]
+
+[node name="A" type="Node2D" parent="." unique_id=22]
+
+[node name="B" type="Node2D" parent="." unique_id=22] ; want: TL204

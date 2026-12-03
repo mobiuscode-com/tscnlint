@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[sub_resource type="Resource" id="A"]
+other = SubResource("B") ; want: TL113
+
+[sub_resource type="Resource" id="B"]
+
+[node name="Root" type="Node2D"]
+a = SubResource("A")
