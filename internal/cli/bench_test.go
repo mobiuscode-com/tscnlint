@@ -62,7 +62,7 @@ func BenchmarkLintProject(b *testing.B) {
 
 // TestLintProjectBudget is the CI gate: 1,000 scenes must lint in under 1 s.
 func TestLintProjectBudget(t *testing.T) {
-	if testing.Short() {
+	if testing.Short() || raceEnabled { // the race detector slows everything ~10x
 		t.Skip("slow")
 	}
 	dir := genProject(t, 1000)
