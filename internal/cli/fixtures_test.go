@@ -88,7 +88,7 @@ func TestRuleFixtures(t *testing.T) {
 			golden := filepath.Join(dir, "expected.txt")
 			if *update {
 				os.WriteFile(golden, buf.Bytes(), 0o644)
-			} else if b, err := os.ReadFile(golden); err != nil || string(b) != buf.String() {
+			} else if b, err := os.ReadFile(golden); err != nil || strings.ReplaceAll(string(b), "\r\n", "\n") != buf.String() {
 				t.Errorf("expected.txt differs (run go test ./internal/cli -update)\n--- got\n%s--- want\n%s", buf.String(), b)
 			}
 			// the fixture must exercise the rule it is named after

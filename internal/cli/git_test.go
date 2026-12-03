@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -37,6 +38,7 @@ func copyDir(t *testing.T, src, dst string) {
 func edit(t *testing.T, path, old, new string) {
 	t.Helper()
 	b, _ := os.ReadFile(path)
+	b = []byte(strings.ReplaceAll(string(b), "\r\n", "\n")) // checkouts with autocrlf
 	if !strings.Contains(string(b), old) {
 		t.Fatalf("%q not in %s", old, path)
 	}
@@ -126,7 +128,8 @@ func TestHooksInstall(t *testing.T) {
 	}
 	for _, h := range []string{"pre-commit", "post-rewrite", "post-merge"} {
 		st, err := os.Stat(filepath.Join(dir, ".git/hooks", h))
-		if err != nil || st.Mode()&0o100 == 0 {
+		// Windows has no exec bit; git for Windows runs hooks via sh regardless
+		if err != nil || runtime.GOOS != "windows" && st.Mode()&0o100 == 0 {
 			t.Errorf("hook %s: %v", h, err)
 		}
 	}
