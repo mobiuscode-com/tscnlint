@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/mobiuscode/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
 )
 
 // Settings customize which rules run and at which severity.

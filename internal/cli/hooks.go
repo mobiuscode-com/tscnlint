@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/mobiuscode/tscnlint/internal/gitfiles"
-	"github.com/mobiuscode/tscnlint/internal/project"
+	"github.com/mobiuscode-com/tscnlint/internal/gitfiles"
+	"github.com/mobiuscode-com/tscnlint/internal/project"
 )
 
 const hookMarker = "# installed by tscnlint"

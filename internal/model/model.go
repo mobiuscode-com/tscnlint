@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mobiuscode/tscnlint/internal/lexer"
-	"github.com/mobiuscode/tscnlint/internal/parser"
+	"github.com/mobiuscode-com/tscnlint/internal/lexer"
+	"github.com/mobiuscode-com/tscnlint/internal/parser"
 )
 
 type Pos = parser.Pos

@@ -1,4 +1,4 @@
-module github.com/mobiuscode/tscnlint
+module github.com/mobiuscode-com/tscnlint
 
 go 1.22
 

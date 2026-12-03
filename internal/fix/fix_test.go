@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mobiuscode/tscnlint/internal/model"
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 func apply(t *testing.T, src string) Result {

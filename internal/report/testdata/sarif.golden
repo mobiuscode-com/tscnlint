@@ -72,7 +72,7 @@
       ],
       "tool": {
         "driver": {
-          "informationUri": "https://github.com/mobiuscode/tscnlint",
+          "informationUri": "https://github.com/mobiuscode-com/tscnlint",
           "name": "tscnlint",
           "rules": [
             {

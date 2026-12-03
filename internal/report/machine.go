@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 // JSON writes {"version":1,"findings":[...],"summary":{...}}.
@@ -107,7 +107,7 @@ func SARIF(w io.Writer, fs []rules.Finding, version string) error {
 			"tool": map[string]any{"driver": map[string]any{
 				"name":           "tscnlint",
 				"version":        version,
-				"informationUri": "https://github.com/mobiuscode/tscnlint",
+				"informationUri": "https://github.com/mobiuscode-com/tscnlint",
 				"rules":          rs,
 			}},
 			"results": results,

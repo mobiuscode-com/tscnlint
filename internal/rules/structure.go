@@ -3,8 +3,8 @@ package rules
 import (
 	"fmt"
 
-	"github.com/mobiuscode/tscnlint/internal/model"
-	"github.com/mobiuscode/tscnlint/internal/parser"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/parser"
 )
 
 func init() {

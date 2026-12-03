@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

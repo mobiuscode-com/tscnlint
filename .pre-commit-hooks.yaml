@@ -1,6 +1,6 @@
 # For projects using the pre-commit framework or lefthook:
 #   repos:
-#     - repo: https://github.com/mobiuscode/tscnlint
+#     - repo: https://github.com/mobiuscode-com/tscnlint
 #       rev: v0.1.0
 #       hooks:
 #         - id: tscnlint

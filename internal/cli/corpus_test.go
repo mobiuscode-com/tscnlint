@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 func TestCrossSceneHints(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 // FileName is the default config file name inside the project root.

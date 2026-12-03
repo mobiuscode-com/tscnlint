@@ -4,7 +4,7 @@ CORPUS_DIR ?= .corpus/godot-demo-projects
 CORPUS_REF ?= 281a99f02178db944bcddef39aa694e3bfbe354a
 
 build:
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/mobiuscode/tscnlint/internal/cli.Version=$(shell git describe --tags --always --dirty 2>/dev/null || echo dev)" -o bin/tscnlint ./cmd/tscnlint
+	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/mobiuscode-com/tscnlint/internal/cli.Version=$(shell git describe --tags --always --dirty 2>/dev/null || echo dev)" -o bin/tscnlint ./cmd/tscnlint
 
 vet:
 	go vet ./...

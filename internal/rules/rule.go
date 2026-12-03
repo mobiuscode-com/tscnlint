@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mobiuscode/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
 )
 
 // Severity of a finding.

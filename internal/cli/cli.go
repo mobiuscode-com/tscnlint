@@ -14,13 +14,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mobiuscode/tscnlint/internal/config"
-	"github.com/mobiuscode/tscnlint/internal/fix"
-	"github.com/mobiuscode/tscnlint/internal/gitfiles"
-	"github.com/mobiuscode/tscnlint/internal/model"
-	"github.com/mobiuscode/tscnlint/internal/project"
-	"github.com/mobiuscode/tscnlint/internal/report"
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/config"
+	"github.com/mobiuscode-com/tscnlint/internal/fix"
+	"github.com/mobiuscode-com/tscnlint/internal/gitfiles"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/project"
+	"github.com/mobiuscode-com/tscnlint/internal/report"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 // Version is set at build time.

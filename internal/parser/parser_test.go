@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"github.com/mobiuscode/tscnlint/internal/lexer"
+	"github.com/mobiuscode-com/tscnlint/internal/lexer"
 )
 
 func parse(src string) *Result {

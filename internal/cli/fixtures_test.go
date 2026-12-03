@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mobiuscode/tscnlint/internal/report"
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/report"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

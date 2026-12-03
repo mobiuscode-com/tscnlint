@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 // genProject writes a project with n scenes of realistic shape: 6 ext

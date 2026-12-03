@@ -7,7 +7,7 @@ One static binary, no runtime dependencies, about 100 ms for a project with 1,00
 ## Install
 
 ```sh
-go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest   # or download a release binary
+go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest   # or download a release binary
 make build                                                       # from a checkout: bin/tscnlint
 ```
 
@@ -69,7 +69,7 @@ git rb main      # stops on the first commit whose scenes fail; fix, then git re
 # GitHub Actions: findings appear as PR annotations (--format github is automatic)
 - uses: actions/setup-go@v5
   with: { go-version: "1.22" }
-- run: go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest
+- run: go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
 - run: tscnlint
 ```
 
@@ -79,7 +79,7 @@ tscnlint:
   stage: test
   image: golang:1.22-alpine
   script:
-    - go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest
+    - go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
     - tscnlint --format text || { tscnlint --format sarif > gl-tscnlint.sarif; exit 1; }
   artifacts:
     when: always
@@ -140,3 +140,7 @@ go test ./... -update                      # rewrite golden files after an inten
 ```
 
 Each rule has a fixture under `testdata/rules/<id>_<name>/` whose findings are marked inline with `; want: TLxxx` (or `; want+1:` on the line above), plus a golden `expected.txt`.
+
+## License
+
+[MIT](LICENSE). Contributions are welcome via pull requests on GitHub; please run `make test` first.

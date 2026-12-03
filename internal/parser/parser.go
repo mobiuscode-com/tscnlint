@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/mobiuscode/tscnlint/internal/lexer"
+	"github.com/mobiuscode-com/tscnlint/internal/lexer"
 )
 
 // Pos is a source position (1-based line and column).

@@ -3,7 +3,7 @@ package rules
 import (
 	"testing"
 
-	"github.com/mobiuscode/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
 )
 
 func TestSuppressionComment(t *testing.T) {

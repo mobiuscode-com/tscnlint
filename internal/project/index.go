@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/mobiuscode/tscnlint/internal/lexer"
-	"github.com/mobiuscode/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/lexer"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
 )
 
 // Index knows every file of the project and the uid each one claims. It

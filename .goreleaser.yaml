@@ -16,7 +16,7 @@ builds:
     flags:
       - -trimpath
     ldflags:
-      - -s -w -X github.com/mobiuscode/tscnlint/internal/cli.Version={{ .Version }}
+      - -s -w -X github.com/mobiuscode-com/tscnlint/internal/cli.Version={{ .Version }}
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     ignore:

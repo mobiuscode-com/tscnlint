@@ -4,7 +4,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/mobiuscode/tscnlint/internal/model"
+	"github.com/mobiuscode-com/tscnlint/internal/model"
 )
 
 // resolution of a node path inside a scene

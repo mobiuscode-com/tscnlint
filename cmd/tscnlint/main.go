@@ -4,7 +4,7 @@ package main
 import (
 	"os"
 
-	"github.com/mobiuscode/tscnlint/internal/cli"
+	"github.com/mobiuscode-com/tscnlint/internal/cli"
 )
 
 func main() {

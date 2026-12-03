@@ -107,7 +107,7 @@ A hand-written lexer and parser feed a typed scene model; rules run over that mo
 
 The index is built once per run from every file under the project root (the directory holding `project.godot`), even when only changed files are linted, because TL104, TL105 and TL121 need the whole picture.
 
-**Package layout** (module `github.com/mobiuscode/tscnlint`, Go 1.23+):
+**Package layout** (module `github.com/mobiuscode-com/tscnlint`, Go 1.23+):
 
 ```text
 cmd/tscnlint/main.go        CLI entry, flag parsing, exit codes
@@ -250,7 +250,7 @@ tscnlint:
   stage: test
   image: golang:1.23-alpine
   script:
-    - go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest
+    - go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
     - tscnlint --format text || { tscnlint --format sarif > gl-tscnlint.sarif; exit 1; }
   artifacts:
     when: always
@@ -261,7 +261,7 @@ tscnlint:
 # .github/workflows/tscnlint.yml (job step)
 - uses: actions/setup-go@v5
   with: { go-version: "1.23" }
-- run: go install github.com/mobiuscode/tscnlint/cmd/tscnlint@latest
+- run: go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
 - run: tscnlint   # auto-selects --format github, findings appear as PR annotations
 ```
 
@@ -320,7 +320,7 @@ Build in five milestones, each ending with `go vet ./... && go test ./...` green
 - Should TL103 / TL114 (unused resources) be errors? Godot drops them silently on save, so they are harmless, but they often point at a lost usage. Default: warning.
 - Validate properties against the class database (`godot --dump-extension-api` JSON) to catch properties that belong to a node type that changed? Useful, but it ties the linter to a Godot version. Proposed for after M4.
 - `.godot/uid_cache.bin` could speed up uid lookups but is a binary, version-specific cache and is gitignored. Proposed: never read it.
-- Repo home: MobiusCode GitLab or public GitHub? The module path above assumes `github.com/mobiuscode`.
+- Repo home: decided, public GitHub at `github.com/mobiuscode-com/tscnlint`, MIT license.
 
 ## Sources
 

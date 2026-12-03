@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mobiuscode/tscnlint/internal/rules"
+	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
 // Summary of a run.
