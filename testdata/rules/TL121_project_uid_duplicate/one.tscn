@@ -1,0 +1,3 @@
+[gd_scene format=3 uid="uid://dupdupdup0001"] ; want: TL121
+
+[node name="One" type="Node2D"]

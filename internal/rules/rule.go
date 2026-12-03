@@ -61,6 +61,11 @@ type Project interface {
 // Context is passed to every rule.
 type Context struct {
 	Proj Project
+	// WholeProject is true when every project file is being linted, so
+	// project-wide findings may be reported on files that are not targets.
+	WholeProject bool
+	// DuplicateUIDs lists uid -> claiming files for uids claimed more than once.
+	DuplicateUIDs map[string][]string
 }
 
 // Rule checks a single file.

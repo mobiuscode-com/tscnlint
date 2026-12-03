@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://aaaaaaaaaaaa1" path="res://art/a.png" id="1_a"]
+[ext_resource type="Texture2D" uid="uid://zzzzzzzzzzzz9" path="res://art/a.png" id="2_wrong"] ; want: TL105,TL106
+[ext_resource type="Texture2D" uid="uid://bbbbbbbbbbbb1" path="res://art/old_b.png" id="3_moved"] ; want: TL104,TL105
+
+[node name="Root" type="Node2D"]
+a = ExtResource("1_a")
+w = ExtResource("2_wrong")
+m = ExtResource("3_moved")

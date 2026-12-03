@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://gone.png" id="1_a"] ; want: TL104
+[ext_resource type="Texture2D" path="res://present.png" id="2_b"]
+[ext_resource type="Texture2D" path="sub/rel.png" id="3_c"]
+[ext_resource type="Texture2D" path="sub/missing_rel.png" id="4_d"] ; want: TL104
+
+[node name="Root" type="Node2D"]
+a = ExtResource("1_a")
+b = ExtResource("2_b")
+c = ExtResource("3_c")
+d = ExtResource("4_d")

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://h.gd" id="1_h"]
+
+[node name="Root" type="Node"]
+script = ExtResource("1_h")
+
+[node name="B" type="Button" parent="."]
+
+[connection signal="pressed" from="B" to="." method="_on_ok"]
+[connection signal="pressed" from="B" to="." method="_on_renamed"] ; want: TL303
