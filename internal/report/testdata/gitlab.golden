@@ -1,0 +1,50 @@
+[
+  {
+    "description": "[ext_resource] id \"3_k2x8a\" is also declared on line 9",
+    "check_name": "TL101",
+    "severity": "major",
+    "fingerprint": "95ae07a8107befcd6aad4349edeb93a8c62bf501685ce2040eb22db4f99f4f9b",
+    "location": {
+      "path": "scenes/level_01.tscn",
+      "lines": {
+        "begin": 14
+      }
+    }
+  },
+  {
+    "description": "node \"Lamp\" has parent \"Props/Shelf\", which is not declared before line 131",
+    "check_name": "TL202",
+    "severity": "major",
+    "fingerprint": "53d4c8af02b494d5b07bf3d244776372c8062a6985ea89773bf7c50fd66b3cd0",
+    "location": {
+      "path": "scenes/level_01.tscn",
+      "lines": {
+        "begin": 131
+      }
+    }
+  },
+  {
+    "description": "line one\nline two: 100%",
+    "check_name": "TL103",
+    "severity": "minor",
+    "fingerprint": "4c54741211cd3669af91005259fa9a493f278cc23ff85250b51d80d5c16e8658",
+    "location": {
+      "path": "scenes/menu.tscn",
+      "lines": {
+        "begin": 4
+      }
+    }
+  },
+  {
+    "description": "not verified",
+    "check_name": "TL202",
+    "severity": "info",
+    "fingerprint": "09a2715a1b8ebbe43d5c0a2268554a0b95af0234ac720332253850ae00522b95",
+    "location": {
+      "path": "scenes/menu.tscn",
+      "lines": {
+        "begin": 9
+      }
+    }
+  }
+]

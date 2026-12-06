@@ -17,12 +17,16 @@ var update = flag.Bool("update", false, "rewrite golden files")
 
 var sample = []rules.Finding{
 	{RuleID: "TL101", Rule: "ext-id-duplicate", Severity: rules.Error, File: "scenes/level_01.tscn", Line: 14, Col: 1,
-		Message: `[ext_resource] id "3_k2x8a" is also declared on line 9`},
+		Message: `[ext_resource] id "3_k2x8a" is also declared on line 9`,
+		Anchor:  `tag:ext_resource type=string(Texture2D) path=string(res://icon.png) id=string(3_k2x8a)`},
 	{RuleID: "TL202", Rule: "parent-missing", Severity: rules.Error, File: "scenes/level_01.tscn", Line: 131, Col: 1,
-		Message: `node "Lamp" has parent "Props/Shelf", which is not declared before line 131`, Hint: `closest match: "Props/Shelves"`},
+		Message: `node "Lamp" has parent "Props/Shelf", which is not declared before line 131`, Hint: `closest match: "Props/Shelves"`,
+		Anchor: `tag:node name=string(Lamp) type=string(Node2D) parent=string(Props/Shelf)`},
 	{RuleID: "TL103", Rule: "ext-unused", Severity: rules.Warning, File: "scenes/menu.tscn", Line: 4, Col: 1,
-		Message: "line one\nline two: 100%"},
-	{RuleID: "TL202", Rule: "parent-missing", Severity: rules.Info, File: "scenes/menu.tscn", Line: 9, Col: 1, Message: "not verified"},
+		Message: "line one\nline two: 100%",
+		Anchor:  `tag:ext_resource type=string(Script) path=string(res://menu.gd) id=string(2_b)`},
+	{RuleID: "TL202", Rule: "parent-missing", Severity: rules.Info, File: "scenes/menu.tscn", Line: 9, Col: 1, Message: "not verified",
+		Anchor: `tag:node name=string(Lamp) parent=string(Props/Shelf)`},
 }
 
 func golden(t *testing.T, name, got string) {
@@ -58,6 +62,7 @@ func TestGolden(t *testing.T) {
 	golden(t, "json.golden", render(t, "json", false))
 	golden(t, "github.golden", render(t, "github", false))
 	golden(t, "sarif.golden", render(t, "sarif", false))
+	golden(t, "gitlab.golden", render(t, "gitlab", true))
 }
 
 func TestGitHubEscaping(t *testing.T) {
@@ -130,5 +135,120 @@ func TestSARIFStructure(t *testing.T) {
 			r.Locations[0].PhysicalLocation.ArtifactLocation.URI == "" || r.Locations[0].PhysicalLocation.Region.StartLine < 1 {
 			t.Errorf("incomplete result: %+v", r)
 		}
+	}
+}
+
+// gitlabFindings renders fs with the GitLab reporter and decodes the report.
+func gitlabFindings(t *testing.T, fs ...rules.Finding) []gitlabFinding {
+	t.Helper()
+	var b bytes.Buffer
+	if err := GitLab(&b, fs); err != nil {
+		t.Fatal(err)
+	}
+	var out []gitlabFinding
+	if err := json.Unmarshal(b.Bytes(), &out); err != nil {
+		t.Fatalf("%v\n%s", err, b.String())
+	}
+	return out
+}
+
+// TestGitLabStructure checks the fields GitLab's Code Quality viewer reads.
+func TestGitLabStructure(t *testing.T) {
+	out := gitlabFindings(t, sample...)
+	if len(out) != len(sample) {
+		t.Fatalf("%d findings, want %d", len(out), len(sample))
+	}
+	wantSev := map[rules.Severity]string{rules.Error: "major", rules.Warning: "minor", rules.Info: "info"}
+	printed := map[string]bool{}
+	for i, g := range out {
+		f := sample[i]
+		switch {
+		case g.Description != f.Message:
+			t.Errorf("finding %d: description %q, want %q", i, g.Description, f.Message)
+		case g.CheckName != f.RuleID:
+			t.Errorf("finding %d: check_name %q, want %q", i, g.CheckName, f.RuleID)
+		case g.Severity != wantSev[f.Severity]:
+			t.Errorf("finding %d: severity %q, want %q", i, g.Severity, wantSev[f.Severity])
+		case g.Fingerprint == "":
+			t.Errorf("finding %d: no fingerprint", i)
+		case g.Location.Path != f.File:
+			t.Errorf("finding %d: path %q, want %q", i, g.Location.Path, f.File)
+		case g.Location.Lines.Begin != f.Line:
+			t.Errorf("finding %d: lines.begin %d, want %d", i, g.Location.Lines.Begin, f.Line)
+		}
+		if printed[g.Fingerprint] {
+			t.Errorf("finding %d: fingerprint %s is not unique", i, g.Fingerprint)
+		}
+		printed[g.Fingerprint] = true
+	}
+	if strings.Contains(render(t, "gitlab", true), "closest match") {
+		t.Errorf("hints have no place in a Code Quality report")
+	}
+}
+
+// TestGitLabInfoNeedsVerbose mirrors the other reporters: info findings only
+// appear with -v, and a run without findings is an empty array.
+func TestGitLabInfoNeedsVerbose(t *testing.T) {
+	var b bytes.Buffer
+	if err := Write(&b, "gitlab", sample, Summary{}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	var out []gitlabFinding
+	if err := json.Unmarshal(b.Bytes(), &out); err != nil {
+		t.Fatalf("%v\n%s", err, b.String())
+	}
+	if len(out) != 3 {
+		t.Errorf("%d findings without -v, want 3 (info hidden):\n%s", len(out), b.String())
+	}
+	var clean bytes.Buffer
+	if err := GitLab(&clean, nil); err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(clean.String()) != "[]" {
+		t.Errorf("clean run printed %q, want []", clean.String())
+	}
+}
+
+func TestGitLabFingerprintIgnoresLineNumbers(t *testing.T) {
+	base := rules.Finding{RuleID: "TL202", Rule: "parent-missing", Severity: rules.Error,
+		File: "scenes/level_01.tscn", Line: 131, Col: 1,
+		Message: `node "Lamp" has parent "Props/Shelf", which is not declared before line 131`,
+		Anchor:  `tag:node name=string(Lamp) parent=string(Props/Shelf)`}
+	shifted := base
+	shifted.Line = 200 // lines were inserted above it, and the message quotes the new line
+	shifted.Message = `node "Lamp" has parent "Props/Shelf", which is not declared before line 200`
+	// Two runs of the same project, so nothing but the finding itself differs.
+	if a, b := gitlabFindings(t, base)[0].Fingerprint, gitlabFindings(t, shifted)[0].Fingerprint; a != b {
+		t.Errorf("fingerprint changed with the line number:\n %s\n %s", a, b)
+	}
+	// without an anchor the message keeps distinct findings apart
+	base.Anchor, shifted.Anchor = "", ""
+	if a, b := gitlabFindings(t, base)[0].Fingerprint, gitlabFindings(t, shifted)[0].Fingerprint; a == b {
+		t.Errorf("findings with different messages share a fingerprint")
+	}
+}
+
+func TestGitLabFingerprintsAreUnique(t *testing.T) {
+	dup := rules.Finding{RuleID: "TL101", Rule: "ext-id-duplicate", Severity: rules.Error,
+		File: "scenes/level_01.tscn", Line: 9, Col: 1,
+		Message: `duplicate id`, Anchor: `tag:ext_resource id=string(1_a)`}
+	out := gitlabFindings(t, dup, dup, dup)
+	seen := map[string]bool{}
+	for i, g := range out {
+		if seen[g.Fingerprint] {
+			t.Errorf("finding %d repeats the fingerprint of an earlier identical one", i)
+		}
+		seen[g.Fingerprint] = true
+	}
+}
+
+// TestGitLabPath keeps the reported path repo-relative and slash separated even
+// for a Windows-style Finding.File, so GitLab can match it against the MR diff.
+func TestGitLabPath(t *testing.T) {
+	f := sample[0]
+	f.File = `Levels\lq1.tscn`
+	out := gitlabFindings(t, f)
+	if got := out[0].Location.Path; got != "Levels/lq1.tscn" {
+		t.Errorf("path %q, want Levels/lq1.tscn", got)
 	}
 }

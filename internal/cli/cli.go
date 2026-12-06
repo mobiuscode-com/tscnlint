@@ -103,7 +103,7 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 	fs.SetOutput(stderr)
 	fs.StringVar(&o.root, "root", "", "project root (default: nearest dir with project.godot)")
 	fs.StringVar(&o.configPath, "config", "", "config file (default: <root>/.tscnlint.yaml if present)")
-	fs.StringVar(&o.format, "format", "", "output format: text, json, github or sarif (default text; github when GITHUB_ACTIONS=true)")
+	fs.StringVar(&o.format, "format", "", "output format: text, json, github, sarif or gitlab (default text; github when GITHUB_ACTIONS=true)")
 	fs.StringVar(&o.enable, "enable", "", "comma-separated rule ids or names to enable")
 	fs.StringVar(&o.disable, "disable", "", "comma-separated rule ids or names to disable")
 	fs.BoolVar(&o.strict, "strict", false, "warnings fail the run too")

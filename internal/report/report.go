@@ -8,7 +8,7 @@ import (
 	"github.com/mobiuscode-com/tscnlint/internal/rules"
 )
 
-var formats = map[string]bool{"text": true, "json": true, "github": true, "sarif": true}
+var formats = map[string]bool{"text": true, "json": true, "github": true, "sarif": true, "gitlab": true}
 
 // ValidFormat reports whether name is a known reporter.
 func ValidFormat(name string) bool { return formats[name] }
@@ -46,6 +46,8 @@ func Write(w io.Writer, format string, fs []rules.Finding, sum Summary, o Option
 		return nil
 	case "sarif":
 		return SARIF(w, fs, o.Version)
+	case "gitlab":
+		return GitLab(w, fs)
 	}
 	return fmt.Errorf("unknown format %q", format)
 }

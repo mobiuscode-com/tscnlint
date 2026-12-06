@@ -76,8 +76,13 @@ func Run(ctx *Context, files []*model.File, set *Settings) []Finding {
 				fd.Severity = sev
 			}
 		}
-		if f := byPath[fd.File]; f != nil && suppressed(f, fd) {
-			continue
+		if f := byPath[fd.File]; f != nil {
+			if fd.Anchor == "" {
+				fd.Anchor = anchorAt(f, fd.Line)
+			}
+			if suppressed(f, fd) {
+				continue
+			}
 		}
 		res = append(res, fd)
 	}

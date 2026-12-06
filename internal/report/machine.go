@@ -1,9 +1,13 @@
 package report
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/mobiuscode-com/tscnlint/internal/rules"
@@ -116,6 +120,83 @@ func SARIF(w io.Writer, fs []rules.Finding, version string) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(doc)
+}
+
+// gitlabFinding is one entry of a GitLab Code Quality report, the Code Climate
+// subset GitLab shows in the MR widget via `artifacts:reports:codequality`
+// (see "Implement a custom tool" in the GitLab docs).
+type gitlabFinding struct {
+	Description string         `json:"description"`
+	CheckName   string         `json:"check_name"`
+	Severity    string         `json:"severity"`
+	Fingerprint string         `json:"fingerprint"`
+	Location    gitlabLocation `json:"location"`
+}
+
+type gitlabLocation struct {
+	Path  string      `json:"path"`
+	Lines gitlabLines `json:"lines"`
+}
+
+type gitlabLines struct {
+	Begin int `json:"begin"`
+}
+
+// GitLab writes the Code Quality array described by gitlabFinding. Findings
+// keep the order rules.Run produced and a clean run writes []. GitLab has no
+// hint field, so Finding.Hint is left out; -v still controls whether info
+// findings appear at all, as in every other format.
+func GitLab(w io.Writer, fs []rules.Finding) error {
+	out := []gitlabFinding{}
+	seen := map[string]int{} // fingerprint base -> occurrences so far
+	for _, f := range fs {
+		out = append(out, gitlabFinding{
+			Description: f.Message,
+			CheckName:   f.RuleID,
+			Severity:    gitlabSeverity(f.Severity),
+			Fingerprint: gitlabFingerprint(f, seen),
+			Location:    gitlabLocation{Path: gitlabPath(f.File), Lines: gitlabLines{f.Line}},
+		})
+	}
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	return enc.Encode(out)
+}
+
+func gitlabSeverity(s rules.Severity) string {
+	switch s {
+	case rules.Error:
+		return "major"
+	case rules.Warning:
+		return "minor"
+	}
+	return "info"
+}
+
+// gitlabPath keeps a path relative to the repository root and slash separated:
+// GitLab matches it against the MR diff, so neither an absolute path nor a
+// Windows path may leak into the report.
+func gitlabPath(p string) string {
+	return filepath.ToSlash(strings.ReplaceAll(p, "\\", "/"))
+}
+
+// gitlabFingerprint identifies a finding across runs, so the discussion GitLab
+// attaches to it survives edits. The inputs deliberately exclude the line
+// number (and therefore any message that quotes one): a finding keeps its
+// fingerprint when lines are inserted above it. seen counts identical bases so
+// that two distinct findings sharing rule, file, anchor and column still get
+// distinct fingerprints. Changing these inputs renumbers every fingerprint.
+func gitlabFingerprint(f rules.Finding, seen map[string]int) string {
+	base := strings.Join([]string{f.RuleID, gitlabPath(f.File), f.Anchor, strconv.Itoa(f.Col)}, "\x00")
+	if f.Anchor == "" {
+		// No enclosing tag (e.g. a finding on a conflict marker): fall back to
+		// the message so distinct problems stay distinct.
+		base += "\x00" + f.Message
+	}
+	n := seen[base]
+	seen[base] = n + 1
+	sum := sha256.Sum256([]byte(base + "\x00" + strconv.Itoa(n)))
+	return hex.EncodeToString(sum[:])
 }
 
 func sarifLevel(s rules.Severity) string {

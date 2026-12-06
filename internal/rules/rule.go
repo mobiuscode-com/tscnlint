@@ -41,6 +41,11 @@ type Finding struct {
 	Col      int      `json:"col"`
 	Message  string   `json:"message"`
 	Hint     string   `json:"hint,omitempty"`
+	// Anchor is the source content the finding sits in (enclosing tag plus
+	// property), computed by Run. It carries no line numbers, which lets the
+	// gitlab reporter build fingerprints that survive edits above the finding.
+	// It is internal: no format prints it and --format json omits it.
+	Anchor string `json:"-"`
 }
 
 // Project is the view of the project the rules need. It may be nil in

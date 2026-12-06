@@ -116,7 +116,7 @@ internal/parser/            Tags + property assignments, Variant values as a lig
 internal/model/             File, ExtResource, SubResource, Node, Connection, Editable; ref lists (ExtRef, SubRef, NodePathRef)
 internal/project/           Root discovery, file walk honoring .gdignore, uid map from headers / .uid / .import
 internal/rules/             One file per rule group; registry; Rule and ProjectRule interfaces
-internal/report/            text, json, github (workflow annotations), sarif 2.1.0
+internal/report/            text, json, github (workflow annotations), sarif 2.1.0, gitlab (Code Quality)
 internal/config/            .tscnlint.yaml loading, severity overrides, path excludes
 internal/gitfiles/          Changed-file discovery via `git diff --name-only` (exec, no libgit2)
 testdata/                   Fixture projects (see Testing)
@@ -135,6 +135,7 @@ type Finding struct {
     Line, Col int
     Message   string   // ExtResource("3_abc") has no [ext_resource id="3_abc"]
     Hint      string   // optional fix hint
+    Anchor    string   // enclosing tag + property text, never serialized; the gitlab reporter fingerprints it
 }
 
 type Rule interface {
@@ -159,6 +160,7 @@ type ProjectRule interface { // e.g. TL121
 - **Header-only index reads.** For the uid map, read only the first tag of `.tscn` / `.tres` and the `[remap]` section of `.import`; the `.uid` file is one line. Target: a 1,000-file project indexed in under 100 ms on an SSD.
 - **Parallelism.** Parse files with a worker pool (`runtime.NumCPU()`); sort findings by file, line, rule id before output so results are deterministic.
 - **Sub-scene resolution (M3).** For TL202, TL207, TL208 and TL301 paths that cross an instanced or inherited node, parse the referenced `.tscn` from the index (memoized, cycle-guarded) and resolve into its tree.
+- **Line-independent fingerprints.** `rules.Run` attaches an `Anchor` to every finding: the enclosing tag with its attributes plus the property the finding sits on, rendered without any position. The gitlab reporter hashes rule id, path, anchor, column and an occurrence counter, so a finding keeps its GitLab fingerprint when lines are inserted above it, even if its message quotes a line number. The hash inputs are part of the report contract: changing them renumbers every existing fingerprint.
 
 ## CLI, output and config
 
@@ -171,7 +173,7 @@ tscnlint [flags] [paths...]
   --changed[=REF]    Lint only files changed vs REF (default: HEAD), incl. staged and untracked
   --staged-only      With --changed: lint the staged (index) version of each file
   --root DIR         Project root (default: nearest dir with project.godot)
-  --format FMT       text | json | github | sarif   (default: text; github when GITHUB_ACTIONS=true)
+  --format FMT       text | json | github | sarif | gitlab   (default: text; github when GITHUB_ACTIONS=true)
   --strict           Warnings fail the run too
   --enable IDS       Comma-separated rule ids or names to enable (e.g. TL303)
   --disable IDS      Comma-separated rule ids or names to disable
@@ -202,7 +204,7 @@ scenes/level_01.tscn
 3 errors, 0 warnings in 1 of 214 files (38 ms)
 ```
 
-**JSON** is an object `{ "version": 1, "findings": [Finding...], "summary": {...} }` with the `Finding` fields from Architecture, severities as strings. **github** prints `::error file=...,line=...,col=...,title=TL102 ext-ref-undefined::message` lines. **sarif** is SARIF 2.1.0 with one `rule` entry per rule id, for GitLab or GitHub code scanning.
+**JSON** is an object `{ "version": 1, "findings": [Finding...], "summary": {...} }` with the `Finding` fields from Architecture, severities as strings. **github** prints `::error file=...,line=...,col=...,title=TL102 ext-ref-undefined::message` lines. **sarif** is SARIF 2.1.0 with one `rule` entry per rule id, for GitLab or GitHub code scanning. **gitlab** is a JSON array of Code Quality findings for `artifacts:reports:codequality`: `description` (the message), `check_name` (the rule id), `severity` (`major`/`minor`/`info`), a stable `fingerprint` and `location` (`path` relative to the repository root, `lines.begin`); a clean run prints `[]`. GitLab has no hint field, so hints appear only in the other formats.
 
 **Hints.** TL202, TL301 and TL207 suggest the closest existing node path (Levenshtein distance ≤ 3 on the last segment). TL105 names the path that currently owns the uid. TL102 lists ext ids that exist but are unused, since a renumbered id is the usual cause.
 
@@ -251,10 +253,11 @@ tscnlint:
   image: golang:1.23-alpine
   script:
     - go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
-    - tscnlint --format text || { tscnlint --format sarif > gl-tscnlint.sarif; exit 1; }
+    - tscnlint --format gitlab > gl-code-quality-report.json
   artifacts:
     when: always
-    paths: [gl-tscnlint.sarif]
+    reports:
+      codequality: gl-code-quality-report.json
 ```
 
 ```yaml
@@ -290,7 +293,7 @@ testdata/
 
 - **Lexer and parser unit tests**, table-driven, including fuzzing (`go test -fuzz=FuzzParse`) that asserts the parser never panics and always terminates.
 - **Rule tests** driven by the `; want: TLxxx` markers: the test fails on a missing or an unexpected finding at that line, so fixtures document themselves.
-- **Golden tests** per reporter (text, json, github, sarif), the SARIF one validated against the 2.1.0 JSON schema.
+- **Golden tests** per reporter (text, json, github, sarif, gitlab), the SARIF one validated against the 2.1.0 JSON schema and the GitLab one against the fields the Code Quality widget reads, including fingerprint stability across inserted lines.
 - **Round-trip corpus**: run the linter over every `.tscn` / `.tres` in the official `godotengine/godot-demo-projects` repo (pinned commit, fetched by a `make corpus` target, not committed). Expectation: zero errors, so false positives surface early.
 - **Rebase simulation**: a Go test builds a temp git repo from `testdata/clean`, makes two branches that each add a resource and a node to the same scene, rebases one onto the other, and asserts tscnlint reports TL101 or TL203 when git produced a clean but broken merge.
 - **Benchmark**: `BenchmarkLintProject` over a generated project of 1,000 scenes; CI fails if it exceeds 1 s on the runner.

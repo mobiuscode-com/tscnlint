@@ -20,7 +20,7 @@ tscnlint --changed               # only files changed vs HEAD (staged, unstaged,
 tscnlint --changed=main          # ... vs another ref
 tscnlint --changed --staged-only # lint the staged version of each changed file
 tscnlint --strict                # warnings fail the run too
-tscnlint --format json|github|sarif|text
+tscnlint --format json|github|sarif|gitlab|text
 tscnlint --enable TL303 --disable ext-unused
 tscnlint --fix [--dry-run]       # safe fixes only, see below
 tscnlint --list-rules
@@ -74,16 +74,17 @@ git rb main      # stops on the first commit whose scenes fail; fix, then git re
 ```
 
 ```yaml
-# GitLab CI
+# GitLab CI: findings appear in the merge request's Code Quality widget
 tscnlint:
   stage: test
   image: golang:1.22-alpine
   script:
     - go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
-    - tscnlint --format text || { tscnlint --format sarif > gl-tscnlint.sarif; exit 1; }
+    - tscnlint --format gitlab > gl-code-quality-report.json
   artifacts:
     when: always
-    paths: [gl-tscnlint.sarif]
+    reports:
+      codequality: gl-code-quality-report.json
 ```
 
 ## Rules
