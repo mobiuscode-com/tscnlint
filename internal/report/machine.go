@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -147,14 +148,14 @@ type gitlabLines struct {
 // hint field, so Finding.Hint is left out; -v still controls whether info
 // findings appear at all, as in every other format.
 func GitLab(w io.Writer, fs []rules.Finding) error {
+	fps := gitlabFingerprints(fs)
 	out := []gitlabFinding{}
-	seen := map[string]int{} // fingerprint base -> occurrences so far
-	for _, f := range fs {
+	for i, f := range fs {
 		out = append(out, gitlabFinding{
 			Description: f.Message,
 			CheckName:   f.RuleID,
 			Severity:    gitlabSeverity(f.Severity),
-			Fingerprint: gitlabFingerprint(f, seen),
+			Fingerprint: fps[i],
 			Location:    gitlabLocation{Path: gitlabPath(f.File), Lines: gitlabLines{f.Line}},
 		})
 	}
@@ -173,30 +174,58 @@ func gitlabSeverity(s rules.Severity) string {
 	return "info"
 }
 
-// gitlabPath keeps a path relative to the repository root and slash separated:
-// GitLab matches it against the MR diff, so neither an absolute path nor a
-// Windows path may leak into the report.
+// gitlabPath keeps a path relative to the project root tscnlint linted (the
+// directory holding project.godot, or --root) and slash separated, so neither
+// an absolute path nor a Windows path can leak into the report GitLab matches
+// against the MR diff. When the project sits in a subdirectory of the
+// repository, GitLab only finds the diff if the job runs from the repo root.
 func gitlabPath(p string) string {
 	return filepath.ToSlash(strings.ReplaceAll(p, "\\", "/"))
 }
 
-// gitlabFingerprint identifies a finding across runs, so the discussion GitLab
-// attaches to it survives edits. The inputs deliberately exclude the line
-// number (and therefore any message that quotes one): a finding keeps its
-// fingerprint when lines are inserted above it. seen counts identical bases so
-// that two distinct findings sharing rule, file, anchor and column still get
-// distinct fingerprints. Changing these inputs renumbers every fingerprint.
-func gitlabFingerprint(f rules.Finding, seen map[string]int) string {
+// gitlabBase is what identifies a finding across runs: rule, file, the source
+// it sits in and its column. The line number is deliberately absent (as is any
+// message quoting one), so a finding keeps its fingerprint when lines are
+// inserted above it.
+func gitlabBase(f rules.Finding) string {
 	base := strings.Join([]string{f.RuleID, gitlabPath(f.File), f.Anchor, strconv.Itoa(f.Col)}, "\x00")
 	if f.Anchor == "" {
 		// No enclosing tag (e.g. a finding on a conflict marker): fall back to
 		// the message so distinct problems stay distinct.
 		base += "\x00" + f.Message
 	}
-	n := seen[base]
-	seen[base] = n + 1
-	sum := sha256.Sum256([]byte(base + "\x00" + strconv.Itoa(n)))
-	return hex.EncodeToString(sum[:])
+	return base
+}
+
+// gitlabFingerprints hashes gitlabBase for every finding, in the order of fs.
+// Findings that share a base - two distinct problems in the same tag and
+// column - are numbered, which is what keeps their fingerprints apart. The
+// number is assigned in message then line order within the group rather than in
+// emission order, so an edit elsewhere in the file cannot renumber findings it
+// does not touch; only adding a genuinely new finding whose message sorts first
+// shifts the numbering of its duplicates. Changing these inputs renumbers every
+// fingerprint, so they are part of the report contract.
+func gitlabFingerprints(fs []rules.Finding) []string {
+	groups := map[string][]int{}
+	for i, f := range fs {
+		b := gitlabBase(f)
+		groups[b] = append(groups[b], i)
+	}
+	out := make([]string, len(fs))
+	for base, idx := range groups {
+		sort.SliceStable(idx, func(a, b int) bool {
+			x, y := fs[idx[a]], fs[idx[b]]
+			if x.Message != y.Message {
+				return x.Message < y.Message
+			}
+			return x.Line < y.Line
+		})
+		for n, i := range idx {
+			sum := sha256.Sum256([]byte(base + "\x00" + strconv.Itoa(n)))
+			out[i] = hex.EncodeToString(sum[:])
+		}
+	}
+	return out
 }
 
 func sarifLevel(s rules.Severity) string {

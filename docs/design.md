@@ -160,7 +160,7 @@ type ProjectRule interface { // e.g. TL121
 - **Header-only index reads.** For the uid map, read only the first tag of `.tscn` / `.tres` and the `[remap]` section of `.import`; the `.uid` file is one line. Target: a 1,000-file project indexed in under 100 ms on an SSD.
 - **Parallelism.** Parse files with a worker pool (`runtime.NumCPU()`); sort findings by file, line, rule id before output so results are deterministic.
 - **Sub-scene resolution (M3).** For TL202, TL207, TL208 and TL301 paths that cross an instanced or inherited node, parse the referenced `.tscn` from the index (memoized, cycle-guarded) and resolve into its tree.
-- **Line-independent fingerprints.** `rules.Run` attaches an `Anchor` to every finding: the enclosing tag with its attributes plus the property the finding sits on, rendered without any position. The gitlab reporter hashes rule id, path, anchor, column and an occurrence counter, so a finding keeps its GitLab fingerprint when lines are inserted above it, even if its message quotes a line number. The hash inputs are part of the report contract: changing them renumbers every existing fingerprint.
+- **Line-independent fingerprints.** `rules.Run` attaches an `Anchor` to every finding: the enclosing tag with its attributes — minus the ones the editor rewrites by itself, such as the `load_steps` resource counter — plus the property the finding sits on, rendered without any position. The gitlab reporter hashes rule id, path, anchor, column and an occurrence counter (numbered in message then line order within a group, never in emission order), so a finding keeps its GitLab fingerprint when lines are inserted above it or when the scene gains a resource, even if its message quotes a line number. The hash inputs are part of the report contract: changing them renumbers every existing fingerprint.
 
 ## CLI, output and config
 
@@ -204,7 +204,7 @@ scenes/level_01.tscn
 3 errors, 0 warnings in 1 of 214 files (38 ms)
 ```
 
-**JSON** is an object `{ "version": 1, "findings": [Finding...], "summary": {...} }` with the `Finding` fields from Architecture, severities as strings. **github** prints `::error file=...,line=...,col=...,title=TL102 ext-ref-undefined::message` lines. **sarif** is SARIF 2.1.0 with one `rule` entry per rule id, for GitLab or GitHub code scanning. **gitlab** is a JSON array of Code Quality findings for `artifacts:reports:codequality`: `description` (the message), `check_name` (the rule id), `severity` (`major`/`minor`/`info`), a stable `fingerprint` and `location` (`path` relative to the repository root, `lines.begin`); a clean run prints `[]`. GitLab has no hint field, so hints appear only in the other formats.
+**JSON** is an object `{ "version": 1, "findings": [Finding...], "summary": {...} }` with the `Finding` fields from Architecture, severities as strings. **github** prints `::error file=...,line=...,col=...,title=TL102 ext-ref-undefined::message` lines. **sarif** is SARIF 2.1.0 with one `rule` entry per rule id, for GitLab or GitHub code scanning. **gitlab** is a JSON array of Code Quality findings for `artifacts:reports:codequality`: `description` (the message), `check_name` (the rule id), `severity` (`major`/`minor`/`info`), a stable `fingerprint` and `location` (`path` relative to the project root tscnlint linted — the directory holding `project.godot`, or `--root` — so GitLab matches the MR diff only if that is the repository root or the job runs with the right working directory; `lines.begin`); a clean run prints `[]`. GitLab has no hint field, so hints appear only in the other formats.
 
 **Hints.** TL202, TL301 and TL207 suggest the closest existing node path (Levenshtein distance ≤ 3 on the last segment). TL105 names the path that currently owns the uid. TL102 lists ext ids that exist but are unused, since a renumbered id is the usual cause.
 
@@ -253,6 +253,8 @@ tscnlint:
   image: golang:1.23-alpine
   script:
     - go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
+    # the paths GitLab matches against the MR diff are relative to where the
+    # job runs, so run it from the repo root or point --root at it
     - tscnlint --format gitlab > gl-code-quality-report.json
   artifacts:
     when: always
@@ -293,7 +295,7 @@ testdata/
 
 - **Lexer and parser unit tests**, table-driven, including fuzzing (`go test -fuzz=FuzzParse`) that asserts the parser never panics and always terminates.
 - **Rule tests** driven by the `; want: TLxxx` markers: the test fails on a missing or an unexpected finding at that line, so fixtures document themselves.
-- **Golden tests** per reporter (text, json, github, sarif, gitlab), the SARIF one validated against the 2.1.0 JSON schema and the GitLab one against the fields the Code Quality widget reads, including fingerprint stability across inserted lines.
+- **Golden tests** per reporter (text, json, github, sarif, gitlab), the SARIF one validated against the 2.1.0 JSON schema and the GitLab one against the fields the Code Quality widget reads. The GitLab fingerprint is pinned further: stability across inserted lines, across the header attribute Godot rewrites by itself (`load_steps`) and among findings that share rule, file, anchor and column.
 - **Round-trip corpus**: run the linter over every `.tscn` / `.tres` in the official `godotengine/godot-demo-projects` repo (pinned commit, fetched by a `make corpus` target, not committed). Expectation: zero errors, so false positives surface early.
 - **Rebase simulation**: a Go test builds a temp git repo from `testdata/clean`, makes two branches that each add a resource and a node to the same scene, rebases one onto the other, and asserts tscnlint reports TL101 or TL203 when git produced a clean but broken merge.
 - **Benchmark**: `BenchmarkLintProject` over a generated project of 1,000 scenes; CI fails if it exceeds 1 s on the runner.

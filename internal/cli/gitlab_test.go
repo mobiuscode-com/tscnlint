@@ -136,34 +136,78 @@ func TestGitLabReportsErrors(t *testing.T) {
 func TestGitLabFingerprintSurvivesEdits(t *testing.T) {
 	dir := t.TempDir()
 	copyDir(t, "../../testdata/rules/TL202_cross_scene", dir)
-	key := func(f glFinding) string { return f.CheckName + " " + f.Location.Path }
-	before := map[string]string{}
-	moved := map[string]int{}
-	for _, f := range gitlabReport(t, dir) {
-		before[key(f)] = f.Fingerprint
-		moved[key(f)] = f.Location.Lines.Begin
-	}
+	before := gitlabByKey(t, dir)
 	if len(before) != 6 {
 		t.Fatalf("fixture must report one finding per check_name and file, got %d", len(before))
 	}
-	edit(t, filepath.Join(dir, "cycle_a.tscn"), "[gd_scene format=3]", "; inserted\n; inserted\n[gd_scene format=3]")
-	after := gitlabReport(t, dir)
-	if len(after) != len(before) {
-		t.Fatalf("%d findings after the edit, want %d", len(after), len(before))
-	}
-	shifted := false
-	for _, f := range after {
-		k := key(f)
-		if fp, ok := before[k]; !ok {
-			t.Errorf("new finding after the edit: %s", k)
-		} else if fp != f.Fingerprint {
-			t.Errorf("fingerprint of %s changed: %s -> %s", k, fp, f.Fingerprint)
-		}
-		if f.Location.Lines.Begin != moved[k] {
-			shifted = true
-		}
-	}
-	if !shifted {
+	edit(t, filepath.Join(dir, "cycle_a.tscn"), "[gd_scene load_steps=2 format=3]", "; inserted\n; inserted\n[gd_scene load_steps=2 format=3]")
+	after := gitlabByKey(t, dir)
+	assertKept(t, before, after)
+	if !linesMoved(before, after) {
 		t.Error("the edit moved no line number, so the test proves nothing")
 	}
+}
+
+// TestGitLabFingerprintSurvivesHeaderRewrite covers the findings that report on
+// the header line (TL121 here, TL201 and TL003 likewise): Godot rewrites the
+// header attribute load_steps on its own, because it only counts the resources
+// of the file, so saving a scene after adding or removing a resource must not
+// make GitLab see their unchanged finding as a new issue.
+func TestGitLabFingerprintSurvivesHeaderRewrite(t *testing.T) {
+	dir := t.TempDir()
+	copyDir(t, "../../testdata/rules/TL121_project_uid_duplicate", dir)
+	before := gitlabByKey(t, dir)
+	if len(before) != 2 {
+		t.Fatalf("fixture must report the duplicate uid in both files, got %d", len(before))
+	}
+	scene := filepath.Join(dir, "one.tscn")
+	// what Godot writes when the scene gains a second resource
+	edit(t, scene, "load_steps=2 format=3", "load_steps=3 format=3")
+	edit(t, scene, `[node name="One" type="Node2D"]`, "[sub_resource type=\"CircleShape2D\" id=\"2_c\"]\nradius = 8.0\n\n"+`[node name="One" type="Node2D"]`)
+	edit(t, scene, `shape = SubResource("1_s")`, `shape = SubResource("1_s")`+"\n\n"+`[node name="Hit" type="CollisionShape2D" parent="."]`+"\n"+`shape = SubResource("2_c")`)
+	after := gitlabByKey(t, dir)
+	if len(after) != len(before) {
+		t.Errorf("%d findings after adding a resource, want %d:\n %+v", len(after), len(before), after)
+	}
+	assertKept(t, before, after)
+}
+
+// gitlabByKey renders the Code Quality report of dir keyed by rule id and path,
+// the identity a finding keeps across edits.
+func gitlabByKey(t *testing.T, dir string) map[string]glFinding {
+	t.Helper()
+	out := map[string]glFinding{}
+	for _, f := range gitlabReport(t, dir) {
+		k := f.CheckName + " " + f.Location.Path
+		if _, dup := out[k]; dup {
+			t.Fatalf("%s is reported twice, so fingerprints cannot be compared per key", k)
+		}
+		out[k] = f
+	}
+	return out
+}
+
+// assertKept fails when a finding of before is gone from the report or has lost
+// its fingerprint, which is what GitLab compares against the baseline pipeline.
+func assertKept(t *testing.T, before, after map[string]glFinding) {
+	t.Helper()
+	for k, want := range before {
+		got, ok := after[k]
+		switch {
+		case !ok:
+			t.Errorf("finding disappeared after the edit: %s", k)
+		case got.Fingerprint != want.Fingerprint:
+			t.Errorf("fingerprint of %s changed: %s -> %s", k, want.Fingerprint, got.Fingerprint)
+		}
+	}
+}
+
+// linesMoved reports whether any finding of before is reported on another line.
+func linesMoved(before, after map[string]glFinding) bool {
+	for k, want := range before {
+		if got, ok := after[k]; ok && got.Location.Lines.Begin != want.Location.Lines.Begin {
+			return true
+		}
+	}
+	return false
 }

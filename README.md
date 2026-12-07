@@ -80,6 +80,8 @@ tscnlint:
   image: golang:1.22-alpine
   script:
     - go install github.com/mobiuscode-com/tscnlint/cmd/tscnlint@latest
+    # the reported paths are relative to where tscnlint runs, so call it from
+    # the repo root (or pass --root) or GitLab will not match the MR diff
     - tscnlint --format gitlab > gl-code-quality-report.json
   artifacts:
     when: always

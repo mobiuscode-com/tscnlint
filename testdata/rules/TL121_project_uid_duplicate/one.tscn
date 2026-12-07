@@ -1,3 +1,9 @@
-[gd_scene format=3 uid="uid://dupdupdup0001"] ; want: TL121
+[gd_scene load_steps=2 format=3 uid="uid://dupdupdup0001"] ; want: TL121
+
+[sub_resource type="RectangleShape2D" id="1_s"]
+size = Vector2(12, 30)
 
 [node name="One" type="Node2D"]
+
+[node name="Box" type="CollisionShape2D" parent="."]
+shape = SubResource("1_s")

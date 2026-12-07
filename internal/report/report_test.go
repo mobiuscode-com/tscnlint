@@ -242,6 +242,45 @@ func TestGitLabFingerprintsAreUnique(t *testing.T) {
 	}
 }
 
+// TestGitLabFingerprintIgnoresEmissionOrder covers findings that share a base:
+// references inside a multi-line value all anchor to the enclosing tag alone,
+// so a per-base counter tells them apart. That counter must not follow the
+// order the findings came in, or an unrelated finding added to the report would
+// renumber the existing ones and GitLab would show them as resolved and new.
+func TestGitLabFingerprintIgnoresEmissionOrder(t *testing.T) {
+	ref := rules.Finding{RuleID: "TL102", Rule: "ext-ref-undefined", Severity: rules.Error,
+		File: "scenes/level_01.tscn", Line: 11, Col: 1,
+		Message: `ExtResource("a") has no [ext_resource id="a"]`,
+		Anchor:  `tag:node name=string(R) type=string(Node2D)`}
+	second := ref
+	second.Message, second.Line = `ExtResource("b") has no [ext_resource id="b"]`, 12
+	late := ref // a third reference whose message sorts after both others
+	late.Message, late.Line = `ExtResource("z") has no [ext_resource id="z"]`, 13
+	want := map[string]string{} // description -> fingerprint of the two-finding run
+	for _, g := range gitlabFindings(t, ref, second) {
+		want[g.Description] = g.Fingerprint
+	}
+	if len(want) != 2 {
+		t.Fatalf("the two findings are not distinguishable: %+v", want)
+	}
+	for name, fs := range map[string][]rules.Finding{
+		"appended":  {ref, second, late},
+		"prepended": {late, ref, second},
+	} {
+		got := gitlabFindings(t, fs...)
+		seen := map[string]bool{}
+		for _, g := range got {
+			if fp, ok := want[g.Description]; ok && fp != g.Fingerprint {
+				t.Errorf("%s: fingerprint of %s changed: %s -> %s", name, g.Description, fp, g.Fingerprint)
+			}
+			if seen[g.Fingerprint] {
+				t.Errorf("%s: %s shares the fingerprint of another finding", name, g.Description)
+			}
+			seen[g.Fingerprint] = true
+		}
+	}
+}
+
 // TestGitLabPath keeps the reported path repo-relative and slash separated even
 // for a Windows-style Finding.File, so GitLab can match it against the MR diff.
 func TestGitLabPath(t *testing.T) {
