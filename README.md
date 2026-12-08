@@ -74,7 +74,7 @@ git rb main      # stops on the first commit whose scenes fail; fix, then git re
 ```
 
 ```yaml
-# GitLab CI: findings appear in the merge request's Code Quality widget
+# GitLab CI: findings appear in the merge request's Reports tab on every tier
 tscnlint:
   stage: test
   image: golang:1.22-alpine
@@ -88,6 +88,14 @@ tscnlint:
     reports:
       codequality: gl-code-quality-report.json
 ```
+
+GitLab shows the report in the merge request's **Reports** tab on every tier:
+the Code Quality widget lists a severity badge, the rule message, and a
+clickable `path:line` for each finding. Inline gutter annotations in the
+**Changes** view are an Ultimate-tier GitLab feature, so budget for that tier
+if you want findings next to the offending line. See
+[GitLab Code Quality](https://docs.gitlab.com/ci/testing/code_quality/) for
+the tier capability table.
 
 ## Rules
 
